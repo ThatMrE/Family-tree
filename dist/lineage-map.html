@@ -26,6 +26,8 @@
   --kin-soft: rgba(47, 118, 134, 0.14);
   --deep: #7354a6;
   --deep-soft: rgba(115, 84, 166, 0.14);
+  --event: #9a3a4c;
+  --event-soft: rgba(154, 58, 76, 0.12);
   --halo: #ffffff;
   --shadow: 0 8px 28px rgba(18, 38, 40, 0.12);
   --f-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
@@ -39,9 +41,11 @@
     --fg: #e2ecec; --muted: #8fa5a8; --direct: #e8b43e; --direct-soft: rgba(232, 180, 62, 0.18);
     --kin: #6cb8c7; --kin-soft: rgba(108, 184, 199, 0.16); --deep: #b29ce0; --deep-soft: rgba(178, 156, 224, 0.16);
     --halo: #0b1518; --shadow: 0 8px 28px rgba(0, 0, 0, 0.45); color-scheme: dark;
+    --event: #e48a9a; --event-soft: rgba(228, 138, 154, 0.14);
   }
 }
 :root[data-theme="dark"] {
+  --event: #e48a9a; --event-soft: rgba(228, 138, 154, 0.14);
   --bg: #0b1518; --sea: #0e1d22; --land: #1d2f34; --land-edge: #2b4248; --panel: #101e23; --line: #26393f;
   --fg: #e2ecec; --muted: #8fa5a8; --direct: #e8b43e; --direct-soft: rgba(232, 180, 62, 0.18);
   --kin: #6cb8c7; --kin-soft: rgba(108, 184, 199, 0.16); --deep: #b29ce0; --deep-soft: rgba(178, 156, 224, 0.16);
@@ -103,6 +107,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .deep-head { fill: var(--deep); stroke: var(--halo); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .lbl { font: 500 12px var(--f-body); fill: var(--fg); paint-order: stroke; stroke: var(--halo); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
 .lbl.deep { fill: var(--deep); font-style: italic; }
+.lbl.world { fill: var(--event); font-weight: 600; }
+.wev { fill: var(--event-soft); stroke: var(--event); stroke-width: 1.2px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.wev.touch { stroke-dasharray: none; stroke-width: 2px; }
+.wev-core { fill: var(--event); }
 
 .caption {
   position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: 14px; max-width: min(520px, calc(100% - 32px));
@@ -110,7 +118,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .caption .year { font-family: var(--f-display); font-size: clamp(40px, 6vw, 72px); line-height: 0.95; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .caption .what { margin-top: 6px; font-size: 13.5px; background: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--line); border-radius: var(--r); padding: 6px 10px; display: inline-block; box-shadow: var(--shadow); }
-.caption .what:empty { display: none; }
+.caption .what:empty, .caption .world:empty { display: none; }
+.caption .world {
+  margin-top: 6px; font-size: 12.5px; background: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--line);
+  border-left: 3px solid var(--event); border-radius: var(--r); padding: 6px 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 5px;
+}
+.caption .world .ttl { font: 600 10px var(--f-body); letter-spacing: 0.09em; text-transform: uppercase; color: var(--event); }
+.caption .world .wy { font-family: var(--f-mono); color: var(--muted); font-size: 11.5px; }
+.caption .world .tch { display: block; color: var(--event); font-weight: 500; }
 .caption .what b { font-weight: 600; }
 .legend {
   position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 12px;
@@ -121,6 +136,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sw.direct { border-color: var(--direct); }
 .sw.kin { border-color: var(--kin); border-top-width: 2px; }
 .sw.deep { border-color: var(--deep); border-top-style: dotted; }
+.sw.world { border-color: var(--event); border-top-style: dashed; }
 .mapbtns { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 4px; }
 .mapbtns .btn { padding: 4px 9px; background: var(--panel); }
 .notice { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: 12px; font-size: 12px; }
@@ -171,6 +187,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ev .y { font: 12px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .ev .t { text-transform: capitalize; font-weight: 500; }
 .ev .n { grid-column: 2; color: var(--muted); font-size: 12px; }
+.detail h5 { margin: 12px 0 2px; font: 600 10.5px var(--f-body); text-transform: uppercase; letter-spacing: 0.09em; color: var(--event); }
+.ev.hist .t { text-transform: none; }
 .detail .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 
 /* ---------- time scrubber */
@@ -183,7 +201,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .transport .btn { padding: 6px 10px; }
 .transport .btn.play { min-width: 74px; justify-content: center; }
 .track { position: relative; min-width: 0; }
-#ticks { display: block; width: 100%; height: 18px; }
+#ticks { display: block; width: 100%; height: 24px; }
+.tick.world { fill: var(--event); opacity: 0.55; }
+.tick.world.touch { opacity: 1; }
 .tick.direct { fill: var(--direct); }
 .tick.kin { fill: var(--kin); opacity: 0.6; }
 .tick.deep { fill: var(--deep); }
@@ -262,6 +282,7 @@ textarea { resize: vertical; }
     <div class="caption" aria-live="polite">
       <div class="year" id="capYear">—</div>
       <div class="what" id="capWhat"></div>
+      <div class="world" id="capWorld"></div>
     </div>
     <div class="mapbtns">
       <button class="btn" id="zoomIn" type="button" aria-label="Zoom in">+</button>
@@ -272,6 +293,7 @@ textarea { resize: vertical; }
       <label><input type="checkbox" id="lyDirect" checked> <span class="sw direct"></span> Direct ancestors</label>
       <label><input type="checkbox" id="lyKin" checked> <span class="sw kin"></span> Other relatives</label>
       <label><input type="checkbox" id="lyDeep" checked> <span class="sw deep"></span> DNA lineages</label>
+      <label><input type="checkbox" id="lyWorld" checked> <span class="sw world"></span> World events</label>
       <label><input type="checkbox" id="lyGone" checked> Show where the departed rest</label>
     </div>
     <div class="notice" id="notice"></div>
@@ -1114,6 +1136,110 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
   else (root.LM = root.LM || {}).dna = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
+/* World events shown alongside the family's timeline.
+ * Each: { id, year, end?, title, text, lat?, lon?, radius? (km), kind }
+ * year/end use negative numbers for BCE. Events without lat/lon are global
+ * (they touch everyone alive). radius sets how close a relative must be for
+ * the event to count as "nearby" in their story. Dates for deep prehistory
+ * are approximate consensus figures and are labelled as such in the UI. */
+(function (root) {
+  const E = [
+    // ---- Deep time
+    { id: "sapiens", year: -300000, title: "Earliest known Homo sapiens", text: "Fossils at Jebel Irhoud, Morocco, are the oldest known members of our species (approx.).", lat: 31.9, lon: -8.9, radius: 3000, kind: "prehistory" },
+    { id: "ooa", year: -60000, end: -50000, title: "Modern humans spread out of Africa", text: "Small groups cross into Arabia and move along the coasts of Asia. Nearly everyone outside Africa descends from them (approx.).", lat: 12.6, lon: 43.3, radius: 3000, kind: "prehistory" },
+    { id: "sahul", year: -50000, title: "People reach Australia", text: "Seafarers cross open water to Sahul, the joined landmass of Australia and New Guinea (approx.).", lat: -15.0, lon: 133.0, radius: 3000, kind: "prehistory" },
+    { id: "europe", year: -45000, title: "Modern humans arrive in Europe", text: "Early settlers at Bacho Kiro, Bulgaria, overlap with Neanderthals for several thousand years (approx.).", lat: 42.9, lon: 25.4, radius: 2500, kind: "prehistory" },
+    { id: "lgm", year: -26000, end: -19000, title: "Last Glacial Maximum", text: "Ice sheets cover northern Europe and North America. People shelter in southern refuges such as Iberia and the Balkans (approx.).", lat: 56.0, lon: 10.0, radius: 3000, kind: "climate" },
+    { id: "americas", year: -16000, end: -14000, title: "First people reach the Americas", text: "Groups from Beringia move south along the Pacific coast as the ice retreats (approx.).", lat: 60.0, lon: -150.0, radius: 4000, kind: "prehistory" },
+    { id: "farming", year: -9500, title: "Farming begins in the Fertile Crescent", text: "Wheat, barley and herding are domesticated in the Near East; farmers later carry them into Europe (approx.).", lat: 37.0, lon: 39.0, radius: 2000, kind: "society" },
+    { id: "writing", year: -3200, title: "Writing is invented in Sumer", text: "Cuneiform tablets at Uruk begin recorded history (approx.).", lat: 31.3, lon: 45.6, radius: 1500, kind: "society" },
+    { id: "yamnaya", year: -3000, end: -2500, title: "Steppe herders spread across Europe", text: "Yamnaya-related people from the Pontic steppe carry horses, wheels and probably Indo-European languages west (approx.).", lat: 47.0, lon: 40.0, radius: 2500, kind: "migration" },
+    { id: "pyramid", year: -2560, title: "Great Pyramid of Giza completed", text: "Built for the pharaoh Khufu (approx.).", lat: 29.98, lon: 31.13, radius: 800, kind: "society" },
+    { id: "rome", year: -27, title: "Roman Empire begins", text: "Augustus becomes the first emperor; Rome rules the Mediterranean for four centuries.", lat: 41.9, lon: 12.5, radius: 2000, kind: "politics" },
+    { id: "temple", year: 70, title: "Destruction of the Second Temple", text: "Rome sacks Jerusalem. The Jewish diaspora spreads across the Mediterranean and later into Europe.", lat: 31.78, lon: 35.23, radius: 1500, kind: "war" },
+    { id: "romefall", year: 476, title: "Fall of the Western Roman Empire", text: "The last western emperor is deposed; Europe splits into successor kingdoms.", lat: 41.9, lon: 12.5, radius: 2000, kind: "politics" },
+    { id: "vikings", year: 793, end: 1066, title: "Viking Age", text: "Norse raiders, traders and settlers reach Britain, Ireland, Russia, Iceland and North America.", lat: 60.0, lon: 10.0, radius: 2000, kind: "migration" },
+    { id: "crusade", year: 1096, title: "First Crusade and the Rhineland massacres", text: "Crusaders attack Jewish communities in Mainz, Worms and Speyer on their way east.", lat: 50.0, lon: 8.27, radius: 1200, kind: "war" },
+    { id: "blackdeath", year: 1347, end: 1351, title: "Black Death", text: "Plague kills between a third and half of Europe's population.", lat: 46.0, lon: 10.0, radius: 2500, kind: "disease" },
+    { id: "alhambra", year: 1492, title: "Jews expelled from Spain", text: "The Alhambra Decree forces Spain's Jews to convert or leave; many settle in the Ottoman Empire, North Africa and the Netherlands.", lat: 40.0, lon: -4.0, radius: 1200, kind: "migration" },
+    { id: "columbus", year: 1492, title: "Columbus reaches the Caribbean", text: "European colonization of the Americas begins, along with the exchange of crops, animals and disease.", lat: 24.0, lon: -74.5, radius: 3000, kind: "migration" },
+    { id: "slavetrade", year: 1526, end: 1867, title: "Transatlantic slave trade", text: "About 12.5 million Africans are forced onto ships to the Americas; about 10.7 million survive the crossing.", lat: 8.0, lon: 0.0, radius: 3000, kind: "migration" },
+    { id: "reformation", year: 1517, title: "Protestant Reformation", text: "Martin Luther's theses in Wittenberg split Western Christianity.", lat: 51.87, lon: 12.65, radius: 1500, kind: "society" },
+    { id: "jamestown", year: 1607, title: "Jamestown founded", text: "The first permanent English settlement in North America, in Virginia.", lat: 37.21, lon: -76.78, radius: 600, kind: "migration" },
+    { id: "thirtyyears", year: 1618, end: 1648, title: "Thirty Years' War", text: "War across the German lands kills perhaps a third of the population in some regions.", lat: 50.5, lon: 11.0, radius: 900, kind: "war" },
+    { id: "khmelnytsky", year: 1648, end: 1657, title: "Khmelnytsky Uprising", text: "Cossack revolt in Ukraine; tens of thousands of Jews are killed.", lat: 49.5, lon: 31.0, radius: 800, kind: "war" },
+    { id: "amrev", year: 1775, end: 1783, title: "American Revolution", text: "Thirteen colonies win independence from Britain.", lat: 39.95, lon: -75.17, radius: 1200, kind: "war" },
+    { id: "firstfleet", year: 1788, title: "First Fleet reaches Australia", text: "British convict settlement at Sydney Cove begins colonization.", lat: -33.86, lon: 151.2, radius: 1500, kind: "migration" },
+    { id: "frrev", year: 1789, end: 1799, title: "French Revolution", text: "The monarchy falls; ideas of citizenship and rights spread across Europe.", lat: 48.86, lon: 2.35, radius: 900, kind: "politics" },
+    { id: "pale", year: 1791, end: 1917, title: "Pale of Settlement", text: "The Russian Empire confines most of its Jews to its western provinces, from Lithuania to Ukraine.", lat: 52.5, lon: 27.5, radius: 700, kind: "politics" },
+    { id: "napoleon", year: 1803, end: 1815, title: "Napoleonic Wars", text: "France's wars redraw the map of Europe from Spain to Moscow.", lat: 50.0, lon: 10.0, radius: 1500, kind: "war" },
+    { id: "trailoftears", year: 1830, end: 1850, title: "Indian Removal and the Trail of Tears", text: "The US forces Cherokee, Muscogee, Seminole, Chickasaw and Choctaw nations west of the Mississippi.", lat: 35.0, lon: -85.0, radius: 800, kind: "migration" },
+    { id: "famine", year: 1845, end: 1852, title: "Great Famine in Ireland", text: "Potato blight kills about a million people; another million emigrate, mostly to Britain and North America.", lat: 53.2, lon: -8.0, radius: 450, kind: "disaster" },
+    { id: "1848", year: 1848, end: 1849, title: "Revolutions of 1848", text: "Uprisings across Europe fail; many German liberals, the Forty-Eighters, emigrate to the United States.", lat: 50.1, lon: 8.7, radius: 1200, kind: "politics" },
+    { id: "goldrush", year: 1848, end: 1855, title: "California Gold Rush", text: "About 300,000 people pour into California from around the world.", lat: 38.8, lon: -120.9, radius: 700, kind: "migration" },
+    { id: "civilwar", year: 1861, end: 1865, title: "American Civil War", text: "Between 620,000 and 750,000 soldiers die; slavery is abolished in the United States in 1865.", lat: 38.0, lon: -79.0, radius: 1300, kind: "war" },
+    { id: "nordic", year: 1866, end: 1915, title: "Scandinavian mass emigration", text: "Over a million Swedes and about 800,000 Norwegians leave, mostly for the American Midwest.", lat: 61.0, lon: 12.0, radius: 800, kind: "migration" },
+    { id: "railroad", year: 1869, title: "First transcontinental railroad", text: "Rails meet at Promontory Summit, Utah; crossing the US drops from months to a week.", lat: 41.6, lon: -112.5, radius: 1500, kind: "society" },
+    { id: "italy", year: 1880, end: 1914, title: "Great Italian emigration", text: "Poverty in the south drives about 13 million Italians abroad, to the Americas and northern Europe.", lat: 40.0, lon: 15.5, radius: 700, kind: "migration" },
+    { id: "pogroms", year: 1881, end: 1884, title: "Pogroms in the Russian Empire", text: "Anti-Jewish riots and the May Laws begin an exodus of about two million Jews, mostly to the United States.", lat: 50.45, lon: 30.52, radius: 900, kind: "migration" },
+    { id: "exclusion", year: 1882, title: "Chinese Exclusion Act", text: "The US bans Chinese labourers from immigrating, the first law to bar a group by nationality.", lat: 37.77, lon: -122.42, radius: 1500, kind: "politics" },
+    { id: "ellis", year: 1892, end: 1924, title: "Ellis Island's peak years", text: "About 12 million immigrants are processed in New York Harbor; 1907 alone sees over a million arrivals.", lat: 40.7, lon: -74.04, radius: 300, kind: "migration" },
+    { id: "kishinev", year: 1903, end: 1906, title: "Kishinev pogrom and the 1905 revolution", text: "Violence against Jews in the Russian Empire accelerates emigration.", lat: 47.0, lon: 28.86, radius: 900, kind: "war" },
+    { id: "mexrev", year: 1910, end: 1920, title: "Mexican Revolution", text: "Civil war kills over a million; hundreds of thousands move north to the United States.", lat: 19.4, lon: -99.1, radius: 1500, kind: "war" },
+    { id: "ww1", year: 1914, end: 1918, title: "First World War", text: "About 20 million die. Empires collapse and Atlantic migration nearly stops.", lat: 49.5, lon: 3.0, radius: 1800, kind: "war" },
+    { id: "armenia", year: 1915, end: 1917, title: "Armenian genocide", text: "The Ottoman government kills an estimated 600,000 to 1.5 million Armenians; survivors scatter worldwide.", lat: 39.0, lon: 39.0, radius: 800, kind: "war" },
+    { id: "greatmig", year: 1916, end: 1970, title: "The Great Migration", text: "About six million Black Americans leave the rural South for cities in the North and West.", lat: 33.0, lon: -89.5, radius: 900, kind: "migration" },
+    { id: "rusrev", year: 1917, end: 1922, title: "Russian Revolution and Civil War", text: "The Bolsheviks take power; war, famine and pogroms follow across the former empire.", lat: 59.93, lon: 30.34, radius: 1800, kind: "politics" },
+    { id: "flu", year: 1918, end: 1920, title: "Influenza pandemic", text: "The 1918 flu infects about a third of the world and kills 20 to 50 million people.", kind: "disease" },
+    { id: "quotas", year: 1924, title: "US Immigration Act of 1924", text: "National-origin quotas sharply cut arrivals from southern and eastern Europe and ban most Asians.", lat: 38.9, lon: -77.04, radius: 4500, kind: "politics" },
+    { id: "depression", year: 1929, end: 1939, title: "Great Depression", text: "After the 1929 crash, unemployment reaches a quarter of US workers; the slump spreads worldwide.", lat: 40.71, lon: -74.01, radius: 4500, kind: "society" },
+    { id: "dustbowl", year: 1930, end: 1936, title: "Dust Bowl", text: "Drought and dust storms on the Great Plains drive about 2.5 million people west.", lat: 36.5, lon: -101.0, radius: 700, kind: "disaster" },
+    { id: "ww2eu", year: 1939, end: 1945, title: "Second World War in Europe", text: "The deadliest war in history; about 70 to 85 million die worldwide.", lat: 51.0, lon: 15.0, radius: 2000, kind: "war" },
+    { id: "holocaust", year: 1941, end: 1945, title: "The Holocaust", text: "Nazi Germany and its collaborators murder six million Jews, along with Roma, disabled people and others.", lat: 50.03, lon: 19.2, radius: 1300, kind: "war" },
+    { id: "pearl", year: 1941.93, title: "Attack on Pearl Harbor", text: "Japan's attack brings the United States into the Second World War.", lat: 21.36, lon: -157.95, radius: 500, kind: "war" },
+    { id: "guadalcanal", year: 1942.6, end: 1943.1, title: "Guadalcanal campaign", text: "Six months of fighting in the Solomon Islands; the first major Allied offensive against Japan.", lat: -9.6, lon: 160.15, radius: 400, kind: "war" },
+    { id: "dday", year: 1944.43, title: "D-Day", text: "Allied forces land in Normandy and begin liberating Western Europe.", lat: 49.37, lon: -0.87, radius: 600, kind: "war" },
+    { id: "atomic", year: 1945.6, title: "Hiroshima and Nagasaki", text: "Atomic bombs kill over 100,000 people; Japan surrenders weeks later.", lat: 34.39, lon: 132.46, radius: 900, kind: "war" },
+    { id: "partition", year: 1947, title: "Partition of India", text: "About 15 million people cross the new India–Pakistan borders, one of history's largest migrations.", lat: 31.0, lon: 74.0, radius: 1200, kind: "migration" },
+    { id: "israel", year: 1948, title: "State of Israel founded", text: "Holocaust survivors and Jews from Arab countries arrive; about 700,000 Palestinians flee or are expelled.", lat: 31.77, lon: 35.21, radius: 900, kind: "politics" },
+    { id: "windrush", year: 1948, end: 1971, title: "The Windrush generation", text: "Caribbean migrants are invited to help rebuild Britain.", lat: 51.5, lon: -0.1, radius: 600, kind: "migration" },
+    { id: "prc", year: 1949, title: "People's Republic of China founded", text: "Communist victory sends nationalists and refugees to Taiwan and Hong Kong.", lat: 39.9, lon: 116.4, radius: 2500, kind: "politics" },
+    { id: "korea", year: 1950, end: 1953, title: "Korean War", text: "About three million die; the peninsula stays divided.", lat: 38.0, lon: 127.0, radius: 700, kind: "war" },
+    { id: "vietnam", year: 1955, end: 1975, title: "Vietnam War", text: "After Saigon falls in 1975, over a million refugees leave Vietnam, many by boat.", lat: 16.0, lon: 107.0, radius: 1000, kind: "war" },
+    { id: "spacecoast", year: 1958, end: 1972, title: "Space Race transforms Florida's Space Coast", text: "Mercury, Gemini and Apollo launches from Cape Canaveral turn Brevard County into a boom region.", lat: 28.4, lon: -80.6, radius: 150, kind: "science" },
+    { id: "cuba", year: 1959, title: "Cuban Revolution", text: "Castro takes power; hundreds of thousands of Cubans go into exile, many to Miami.", lat: 23.11, lon: -82.37, radius: 600, kind: "politics" },
+    { id: "nigeria", year: 1960, title: "Nigerian independence", text: "Nigeria becomes independent from Britain, one of 17 African nations to do so that year.", lat: 9.08, lon: 7.4, radius: 900, kind: "politics" },
+    { id: "berlinwall", year: 1961.6, end: 1989.86, title: "The Berlin Wall", text: "East Germany walls off West Berlin, splitting families for 28 years.", lat: 52.52, lon: 13.4, radius: 300, kind: "politics" },
+    { id: "hartceller", year: 1965, title: "US Immigration and Nationality Act", text: "The national-origin quotas end, opening the US to large migration from Asia, Africa and Latin America.", lat: 38.9, lon: -77.04, radius: 4500, kind: "politics" },
+    { id: "biafra", year: 1967, end: 1970, title: "Nigerian Civil War", text: "An estimated 500,000 to two million people die, many of them from famine in Biafra.", lat: 6.0, lon: 7.5, radius: 700, kind: "war" },
+    { id: "apollo11", year: 1969.54, title: "Apollo 11 lands on the Moon", text: "Launched from Kennedy Space Center; about 600 million people watch on television.", lat: 28.57, lon: -80.65, radius: 150, kind: "science" },
+    { id: "iran", year: 1979, title: "Iranian Revolution", text: "The Shah falls; many Iranians emigrate, especially to the US and Europe.", lat: 35.69, lon: 51.39, radius: 1000, kind: "politics" },
+    { id: "wallfalls", year: 1989.86, title: "Fall of the Berlin Wall", text: "The Cold War division of Europe ends.", lat: 52.52, lon: 13.4, radius: 1000, kind: "politics" },
+    { id: "ussr", year: 1991.98, title: "Dissolution of the Soviet Union", text: "Fifteen countries emerge; about a million Soviet Jews emigrate in the 1990s, mostly to Israel.", lat: 55.75, lon: 37.62, radius: 2500, kind: "politics" },
+    { id: "web", year: 1991, title: "The World Wide Web goes public", text: "Tim Berners-Lee's invention at CERN opens the internet to everyone.", kind: "science" },
+    { id: "sept11", year: 2001.69, title: "September 11 attacks", text: "Nearly 3,000 people are killed in New York, Washington and Pennsylvania.", lat: 40.71, lon: -74.01, radius: 500, kind: "war" },
+    { id: "gfc", year: 2008.7, end: 2009.5, title: "Global financial crisis", text: "The worst recession since the 1930s.", kind: "society" },
+    { id: "covid", year: 2020.2, end: 2022, title: "COVID-19 pandemic", text: "Lockdowns reshape work and travel worldwide; about seven million deaths are recorded.", kind: "disease" },
+    { id: "ukraine", year: 2022.15, end: 2026, title: "Russia's full-scale invasion of Ukraine", text: "Europe's largest refugee movement since the Second World War.", lat: 50.45, lon: 30.52, radius: 1000, kind: "war" },
+  ];
+
+  function haversineKm(a, b) {
+    const R = 6371, toR = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * toR, dLon = (b.lon - a.lon) * toR;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  /** How long a point event stays on screen after it happens. */
+  function hold(year) { return year < -1000 ? Math.max(500, Math.abs(year) * 0.06) : year < 1500 ? 40 : 2; }
+
+  function isActive(e, y) { return y >= e.year && y <= (e.end != null ? e.end : e.year) + hold(e.year); }
+
+  const api = { EVENTS: E, haversineKm, isActive, hold };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else (root.LM = root.LM || {}).history = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
 /* Tree model: normalization, geocoding, lineage and timeline queries.
  *
  * Tree shape (also the JSON import/export format):
@@ -1129,6 +1255,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
   const isNode = typeof module !== "undefined" && module.exports;
   const geo = isNode ? require("./geocode.js") : root.LM.geocode;
   const dna = isNode ? require("./dna.js") : root.LM.dna;
+  const history = isNode ? require("./history.js") : root.LM.history;
 
   const EVENT_ORDER = { birth: 0, christening: 1, baptism: 1, residence: 3, death: 8, burial: 9, cremation: 9 };
   const MOVE_TYPES = new Set(["birth", "christening", "baptism", "residence", "immigration", "emigration", "naturalization",
@@ -1163,7 +1290,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
     });
     const known = new Set(people.map((p) => p.id));
     for (const p of people) p.parents = p.parents.filter((x) => known.has(x) && x !== p.id);
-    const tree = { meta, people, dna: { composition: (t.dna && t.dna.composition) || [], haplogroups: Object.assign({}, t.dna && t.dna.haplogroups) } };
+    const tree = { meta, people, worldEvents: Array.isArray(t.worldEvents) ? t.worldEvents : undefined, dna: { composition: (t.dna && t.dna.composition) || [], haplogroups: Object.assign({}, t.dna && t.dna.haplogroups) } };
     if (!tree.meta.homePersonId || !known.has(tree.meta.homePersonId)) tree.meta.homePersonId = guessHome(people);
     return tree;
   }
@@ -1271,6 +1398,44 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
     return routes;
   }
 
+  /** Is this person alive in year y? People with no death record are assumed
+   * to live at most 100 years past their first record. */
+  function aliveAt(p, y) {
+    const b = birthYear(p);
+    if (b == null || y < b) return false;
+    const d = deathYear(p);
+    return d != null ? y <= d : y <= b + 100;
+  }
+
+  /** World events in [from, to], each with the ids of relatives who were
+   * alive and within the event's radius while it happened. Trees can add their
+   * own events in tree.worldEvents (same shape as history.EVENTS). */
+  function worldEvents(tree, from, to) {
+    const list = history.EVENTS.concat(tree.worldEvents || []);
+    const tracks = new Map(tree.people.map((p) => [p.id, track(p)]));
+    return list
+      .filter((e) => (e.end != null ? e.end : e.year) >= from && e.year <= to)
+      .map((e) => {
+        const end = e.end != null ? e.end : e.year;
+        const global = e.lat == null || e.lon == null;
+        const touches = [];
+        if (!global) {
+          const samples = [e.year, (e.year + end) / 2, end];
+          for (const p of tree.people) {
+            const hit = samples.some((y) => {
+              if (!aliveAt(p, y)) return false;
+              const pos = positionAt(p, y, tracks.get(p.id));
+              const at = pos && (pos.moving ? pos.to : pos);
+              return at && at.lat != null && history.haversineKm(at, e) <= (e.radius || 800);
+            });
+            if (hit) touches.push(p.id);
+          }
+        }
+        return Object.assign({}, e, { end, global, touches });
+      })
+      .sort((a, b) => a.year - b.year);
+  }
+
   /** Merge tree b into tree a (ids from b are prefixed when they collide). */
   function merge(a, b) {
     const taken = new Set(a.people.map((p) => p.id));
@@ -1294,7 +1459,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
     return (g - 2) + "× great-grandparents";
   }
 
-  const api = { normalize, geocodeTree, directLine, indexById, track, positionAt, timeline, deepRoutes, merge,
+  const api = { normalize, geocodeTree, worldEvents, aliveAt, directLine, indexById, track, positionAt, timeline, deepRoutes, merge,
     birthYear, deathYear, birthEvent, deathEvent, generationLabel, guessHome };
   if (isNode) module.exports = api;
   else (root.LM = root.LM || {}).model = api;
@@ -1313,7 +1478,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
   const S = {
     tree: null, label: "", key: "", line: new Map(), byId: {}, tracks: new Map(), tl: [], steps: [], deep: [], comp: [],
     unresolved: [], y: NOW, t: 1, playing: false, selected: null, filter: "all", search: "",
-    scale: null, k: 1, layers: { direct: true, kin: true, deep: true, gone: true },
+    scale: null, k: 1, layers: { direct: true, kin: true, deep: true, gone: true, world: true }, world: [],
   };
 
   // ---------------------------------------------------------------- storage (per-viewer convenience only)
@@ -1327,7 +1492,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
   // ---------------------------------------------------------------- map setup
   const svg = d3.select("#map");
   const world = svg.append("g").attr("class", "world");
-  const gLand = world.append("g"), gComp = world.append("g"), gSeg = world.append("g"), gDeep = world.append("g"),
+  const gLand = world.append("g"), gComp = world.append("g"), gWorld = world.append("g"), gSeg = world.append("g"), gDeep = world.append("g"),
     gDots = world.append("g"), gLbl = world.append("g");
   const projection = d3.geoNaturalEarth1();
   const path = d3.geoPath(projection);
@@ -1410,7 +1575,8 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
 
   function fmtYear(y, short) {
     if (y == null || !isFinite(y)) return "—";
-    const r = Math.round(y);
+    // A date partway through 1969 is still 1969.
+    const r = Math.floor(y + 1e-6);
     if (r < 0) {
       const a = -r;
       const n = a >= 10000 ? Math.round(a / 1000) * 1000 : a >= 1000 ? Math.round(a / 100) * 100 : a;
@@ -1445,6 +1611,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
     S.comp = dna.placeComposition(S.tree.dna.composition).filter((c) => !c.unplaced);
     S.tl = model.timeline(S.tree);
     buildScale();
+    S.world = model.worldEvents(S.tree, S.scale.toYear(0), S.scale.recMax);
     buildSteps();
     renderTicks();
   }
@@ -1471,6 +1638,10 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
       const k = Math.round(it.year * 100) / 100;
       if (!seen.has(k)) seen.set(k, it);
       else if (it.person && isDirect(it.person.id) && !(seen.get(k).person && isDirect(seen.get(k).person.id))) seen.set(k, it);
+    }
+    if (S.layers.world) for (const e of S.world) {
+      const k = Math.round(e.year * 100) / 100;
+      if (!seen.has(k)) seen.set(k, { year: e.year, world: e });
     }
     S.steps = [...seen.entries()].sort((a, b) => a[0] - b[0]).map(([year, it]) => ({ year, it }));
   }
@@ -1564,6 +1735,14 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
     }
     gDeep.selectAll("path").data(deepSegs, (d) => d.key).join("path").attr("class", (d) => d.cls).attr("d", (d) => d.d);
 
+    // World events happening now.
+    const wev = activeWorld().filter((e) => !e.global);
+    const wsel = gWorld.selectAll("g.w").data(wev, (d) => d.id).join((en) => { const g = en.append("g").attr("class", "w"); g.append("circle").attr("class", "wev"); g.append("circle").attr("class", "wev-core"); g.append("title"); return g; });
+    wsel.attr("transform", (d) => { const p = projection([d.lon, d.lat]); return `translate(${p[0]},${p[1]})`; });
+    wsel.select("circle.wev").attr("class", (d) => "wev" + (d.touches.length ? " touch" : "")).attr("r", 13 / k);
+    wsel.select("circle.wev-core").attr("r", 2.5 / k);
+    wsel.select("title").text((d) => spanText(d) + " · " + d.title);
+
     // Ancestry composition regions.
     const comp = S.layers.deep ? S.comp : [];
     gComp.selectAll("circle").data(comp, (d) => d.label).join("circle").attr("class", "comp")
@@ -1602,6 +1781,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
       if (d.id !== sel && d.direct && !d.gone && liveDirect.length <= 14) labels.push({ key: d.id, x: d.x, y: d.y, text: d.name, cls: "lbl" });
     }
     for (const h of heads) { const p = projection(h.ll); labels.push({ key: h.id, x: p[0], y: p[1], text: h.text, cls: "lbl deep" }); }
+    for (const e of wev) { const p = projection([e.lon, e.lat]); labels.push({ key: "w:" + e.id, x: p[0] + 6 / k, y: p[1] + 18 / k, text: e.title, cls: "lbl world" }); }
     for (const c of compLbl) { const p = projection(c.ll); labels.push({ key: c.key, x: p[0], y: p[1] + c.dy - 12 / k, text: c.text, cls: c.cls, center: true }); }
     // Greedy placement in screen space: earlier labels win, overlapping ones are dropped.
     const placed = [];
@@ -1619,6 +1799,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
   }
 
   function describe(it) {
+    if (it.world) return `<b>${esc(it.world.title)}</b>`;
     if (it.deep) return `<b>${esc(it.deep.line === "maternal" ? "Maternal" : "Paternal")} line</b> (${esc(it.deep.haplogroup)}) reaches ${esc(it.waypoint.place)}`;
     const e = it.event, p = it.person;
     const verbs = { birth: "is born", death: "dies", burial: "is buried", emigration: "emigrates from", immigration: "arrives in", residence: "lives in", military: "serves at", marriage: "marries in", education: "studies in", census: "is recorded in", naturalization: "is naturalized in" };
@@ -1633,18 +1814,40 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
     let best = null;
     for (const s of S.steps) { if (s.year <= S.y + 0.001) best = s; else break; }
     const recent = best && S.y - best.year < (S.y < S.scale.recMin ? 1e6 : 6);
-    $("capWhat").innerHTML = recent ? `<span class="mono">${fmtYear(best.year, true)}</span> · ${describe(best.it)}` : "";
+    $("capWhat").innerHTML = recent && !best.it.world ? `<span class="mono">${fmtYear(best.year, true)}</span> · ${describe(best.it)}` : "";
+    const act = activeWorld().slice(0, 2);
+    $("capWorld").innerHTML = act.length ? `<span class="ttl">Meanwhile in the world</span>` + act.map((e) => {
+      const who = e.touches.filter((id) => S.byId[id] && (S.filter !== "direct" || isDirect(id))).map((id) => S.byId[id].name);
+      const tch = who.length ? `<span class="tch">Your family nearby: ${esc(who.slice(0, 3).join(", "))}${who.length > 3 ? " and " + (who.length - 3) + " more" : ""}</span>` : "";
+      return `<div><span class="wy">${esc(spanText(e))}</span> <b>${esc(e.title)}</b>. ${esc(e.text)}${tch}</div>`;
+    }).join("") : "";
+  }
+
+  function spanText(e) {
+    const a = fmtYear(Math.floor(e.year), true), b = fmtYear(Math.floor(e.end), true);
+    return e.end - e.year >= 1 && a !== b ? a.replace(" BCE", "") + "–" + b : a;
+  }
+
+  /** World events on screen now: those touching the family first, then newest. */
+  function activeWorld() {
+    if (!S.layers.world) return [];
+    return S.world.filter((e) => LM.history.isActive(e, S.y))
+      .sort((a, b) => (b.touches.length > 0) - (a.touches.length > 0) || b.year - a.year);
   }
 
   function renderTicks() {
     const el = $("ticks");
     const w = el.getBoundingClientRect().width || 600;
-    const t = d3.select(el).attr("viewBox", `0 0 ${w} 18`);
-    const marks = S.steps.map((s) => ({ x: S.scale.toT(s.year) * w, cls: s.it.deep ? "deep" : isDirect(s.it.person.id) ? "direct" : "kin", key: s.year }));
-    t.selectAll("rect").data(marks, (d) => d.key).join("rect").attr("class", (d) => "tick " + d.cls)
+    const t = d3.select(el).attr("viewBox", `0 0 ${w} 24`);
+    const marks = S.steps.filter((s) => !s.it.world).map((s) => ({ x: S.scale.toT(s.year) * w, cls: s.it.deep ? "deep" : isDirect(s.it.person.id) ? "direct" : "kin", key: s.year }));
+    const spans = S.layers.world ? S.world.map((e) => { const x0 = S.scale.toT(e.year) * w, x1 = S.scale.toT(e.end) * w; return { key: e.id, x: x0, w: Math.max(2, x1 - x0), touch: e.touches.length > 0, title: spanText(e) + " · " + e.title }; }) : [];
+    t.selectAll("rect.world").data(spans, (d) => d.key).join((en) => { const r = en.append("rect"); r.append("title"); return r; })
+      .attr("class", (d) => "tick world" + (d.touch ? " touch" : "")).attr("x", (d) => d.x).attr("y", 19).attr("width", (d) => d.w).attr("height", 4)
+      .select("title").text((d) => d.title);
+    t.selectAll("rect.fam").data(marks, (d) => d.key).join("rect").attr("class", (d) => "fam tick " + d.cls)
       .attr("x", (d) => d.x - 1).attr("y", (d) => (d.cls === "kin" ? 8 : 3)).attr("width", 2).attr("height", (d) => (d.cls === "kin" ? 8 : 13));
     const split = S.scale.split;
-    t.selectAll("line").data(split ? [split] : []).join("line").attr("class", "era-line").attr("x1", (d) => d * w).attr("x2", (d) => d * w).attr("y1", 0).attr("y2", 18);
+    t.selectAll("line").data(split ? [split] : []).join("line").attr("class", "era-line").attr("x1", (d) => d * w).attr("x2", (d) => d * w).attr("y1", 0).attr("y2", 24);
     $("scaleStart").textContent = fmtYear(S.scale.toYear(0), true);
     $("scaleMid").textContent = split ? "records begin " + fmtYear(S.scale.recMin) : fmtYear(S.scale.toYear(0.5), true);
     $("scaleEnd").textContent = fmtYear(S.scale.recMax);
@@ -1719,6 +1922,13 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
     if (el) el.scrollIntoView({ block: "nearest" });
   }
 
+  /** World events this person lived near, as a short list. */
+  function histFor(p) {
+    const hs = S.world.filter((e) => e.touches.includes(p.id));
+    if (!hs.length) return "";
+    return `<h5>History around them</h5>` + hs.map((e) => `<div class="ev hist"><span class="y">${esc(spanText(e))}</span><span><span class="t">${esc(e.title)}</span></span><span class="n">${esc(e.text)}</span></div>`).join("");
+  }
+
   function renderDetail() {
     const el = $("detail");
     const p = S.selected && S.byId[S.selected];
@@ -1730,6 +1940,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
       ${e.note ? `<span class="n">${esc(e.note)}</span>` : ""}</div>`).join("");
     el.innerHTML = `<h4>${esc(p.name)}</h4><div class="rel">${esc(rel)} · ${esc(lifespan(p))}</div>
       ${p.notes ? `<p>${esc(p.notes)}</p>` : ""}${evs || '<p class="muted">No events yet.</p>'}
+      ${histFor(p)}
       <div class="acts"><button class="btn" type="button" data-act="edit">Edit</button>
       <button class="btn" type="button" data-act="focus">Show on map</button>
       ${g === 0 ? "" : '<button class="btn" type="button" data-act="home">Trace lineage from here</button>'}
@@ -1962,8 +2173,8 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
   $("zoomIn").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1.8);
   $("zoomOut").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.8);
   $("zoomFit").onclick = () => fitTo(allPoints(), true);
-  for (const [id, key] of [["lyDirect", "direct"], ["lyKin", "kin"], ["lyDeep", "deep"], ["lyGone", "gone"]]) {
-    $(id).onchange = (e) => { S.layers[key] = e.target.checked; renderMap(); };
+  for (const [id, key] of [["lyDirect", "direct"], ["lyKin", "kin"], ["lyDeep", "deep"], ["lyGone", "gone"], ["lyWorld", "world"]]) {
+    $(id).onchange = (e) => { S.layers[key] = e.target.checked; if (key === "world") { buildSteps(); renderTicks(); } renderAll(); };
   }
   const setFilter = (f) => { S.filter = f; $("fAll").setAttribute("aria-pressed", f === "all"); $("fDirect").setAttribute("aria-pressed", f === "direct"); buildSteps(); renderTicks(); buildList(); renderAll(); };
   $("fAll").onclick = () => setFilter("all");

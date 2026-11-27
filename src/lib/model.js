@@ -13,6 +13,7 @@
   const isNode = typeof module !== "undefined" && module.exports;
   const geo = isNode ? require("./geocode.js") : root.LM.geocode;
   const dna = isNode ? require("./dna.js") : root.LM.dna;
+  const history = isNode ? require("./history.js") : root.LM.history;
 
   const EVENT_ORDER = { birth: 0, christening: 1, baptism: 1, residence: 3, death: 8, burial: 9, cremation: 9 };
   const MOVE_TYPES = new Set(["birth", "christening", "baptism", "residence", "immigration", "emigration", "naturalization",
@@ -47,7 +48,7 @@
     });
     const known = new Set(people.map((p) => p.id));
     for (const p of people) p.parents = p.parents.filter((x) => known.has(x) && x !== p.id);
-    const tree = { meta, people, dna: { composition: (t.dna && t.dna.composition) || [], haplogroups: Object.assign({}, t.dna && t.dna.haplogroups) } };
+    const tree = { meta, people, worldEvents: Array.isArray(t.worldEvents) ? t.worldEvents : undefined, dna: { composition: (t.dna && t.dna.composition) || [], haplogroups: Object.assign({}, t.dna && t.dna.haplogroups) } };
     if (!tree.meta.homePersonId || !known.has(tree.meta.homePersonId)) tree.meta.homePersonId = guessHome(people);
     return tree;
   }
@@ -155,6 +156,44 @@
     return routes;
   }
 
+  /** Is this person alive in year y? People with no death record are assumed
+   * to live at most 100 years past their first record. */
+  function aliveAt(p, y) {
+    const b = birthYear(p);
+    if (b == null || y < b) return false;
+    const d = deathYear(p);
+    return d != null ? y <= d : y <= b + 100;
+  }
+
+  /** World events in [from, to], each with the ids of relatives who were
+   * alive and within the event's radius while it happened. Trees can add their
+   * own events in tree.worldEvents (same shape as history.EVENTS). */
+  function worldEvents(tree, from, to) {
+    const list = history.EVENTS.concat(tree.worldEvents || []);
+    const tracks = new Map(tree.people.map((p) => [p.id, track(p)]));
+    return list
+      .filter((e) => (e.end != null ? e.end : e.year) >= from && e.year <= to)
+      .map((e) => {
+        const end = e.end != null ? e.end : e.year;
+        const global = e.lat == null || e.lon == null;
+        const touches = [];
+        if (!global) {
+          const samples = [e.year, (e.year + end) / 2, end];
+          for (const p of tree.people) {
+            const hit = samples.some((y) => {
+              if (!aliveAt(p, y)) return false;
+              const pos = positionAt(p, y, tracks.get(p.id));
+              const at = pos && (pos.moving ? pos.to : pos);
+              return at && at.lat != null && history.haversineKm(at, e) <= (e.radius || 800);
+            });
+            if (hit) touches.push(p.id);
+          }
+        }
+        return Object.assign({}, e, { end, global, touches });
+      })
+      .sort((a, b) => a.year - b.year);
+  }
+
   /** Merge tree b into tree a (ids from b are prefixed when they collide). */
   function merge(a, b) {
     const taken = new Set(a.people.map((p) => p.id));
@@ -178,7 +217,7 @@
     return (g - 2) + "× great-grandparents";
   }
 
-  const api = { normalize, geocodeTree, directLine, indexById, track, positionAt, timeline, deepRoutes, merge,
+  const api = { normalize, geocodeTree, worldEvents, aliveAt, directLine, indexById, track, positionAt, timeline, deepRoutes, merge,
     birthYear, deathYear, birthEvent, deathEvent, generationLabel, guessHome };
   if (isNode) module.exports = api;
   else (root.LM = root.LM || {}).model = api;

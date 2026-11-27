@@ -143,3 +143,35 @@ test("Model: explicit direct flag and merge", () => {
   assert.equal(m.people.length, 3);
   assert.equal(m.people[2].id, "m_me");
 });
+
+const history = require("../src/lib/history.js");
+
+test("World events are well formed", () => {
+  const ids = new Set();
+  for (const e of history.EVENTS) {
+    assert.ok(!ids.has(e.id), "duplicate id " + e.id); ids.add(e.id);
+    assert.ok(e.title && e.text && typeof e.year === "number", e.id);
+    if (e.end != null) assert.ok(e.end >= e.year, e.id);
+    assert.equal(e.lat == null, e.lon == null, e.id);
+    if (e.lat != null) assert.ok(Math.abs(e.lat) <= 90 && Math.abs(e.lon) <= 180, e.id);
+    assert.ok(!/—/.test(e.text + e.title), "no em dashes: " + e.id);
+  }
+});
+
+test("World events link to relatives who were nearby and alive", () => {
+  const t = model.normalize(JSON.parse(JSON.stringify(demo)));
+  model.geocodeTree(t);
+  const ev = model.worldEvents(t, 1800, 2026);
+  const by = Object.fromEntries(ev.map((e) => [e.id, e]));
+  assert.ok(by.famine.touches.includes("seamus"), "Seamus lived through the Famine in Ireland");
+  assert.ok(by.famine.touches.includes("bridget"));
+  assert.ok(!by.famine.touches.includes("maya"));
+  assert.ok(by.pogroms.touches.includes("moshe"), "Moshe lived in Brody during the 1881 pogroms");
+  assert.ok(!by.pogroms.touches.includes("jakob"), "Jakob was not yet born in 1881");
+  assert.ok(by.ellis.touches.includes("jakob"));
+  assert.deepEqual(by.holocaust.touches, [], "Moshe and Chaya died before 1941; everyone else had emigrated");
+  assert.equal(by.flu.global, true);
+  assert.ok(!by.blackdeath, "events before the tree's range are left out");
+  const custom = model.normalize({ people: [], worldEvents: [{ id: "x", year: 1900, title: "Local flood", text: "A flood.", lat: 1, lon: 1 }] });
+  assert.ok(model.worldEvents(custom, 1800, 2000).some((e) => e.id === "x"));
+});

@@ -35,6 +35,7 @@ dad,Your Father,M,,,~1960,"Boston, Massachusetts, USA",,,,
 - **Direct line** is traced from the home person through their parents. Choose any person and click *Trace lineage from here* to switch. A person can also be marked `"direct": true, "generation": 2` in JSON when you know they are, say, a grandfather but not on which side.
 - **Migrations** are drawn as great-circle arcs, timed to arrive at each recorded event. Golden dashed lines connect each direct ancestor's birthplace to the next generation's.
 - **Deep time** uses your haplogroups. Each branch is shown at one representative place and an approximate age from published population-genetics estimates, which makes it a simplified teaching model rather than a record of individual journeys. The timeline compresses deep time into its first quarter so recorded history keeps most of the slider.
+- **World events**: about 75 moments from the first Homo sapiens and the spread out of Africa to the Irish Famine, the pogroms, both World Wars, the Space Race and COVID-19 appear on the map and timeline while they happen. Each one lists the relatives who were alive and nearby, and each person's card shows the history around them. Prehistoric dates are approximate. Add your own (a local flood, a factory closing) as `worldEvents` in the tree JSON, using the same shape as `src/lib/history.js`.
 - **Stepping**: *◀ Event / Event ▶* (or the arrow keys) jump to the next dated record and select the person it belongs to. Space plays and pauses.
 
 ## Develop

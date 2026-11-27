@@ -11,7 +11,7 @@
   const S = {
     tree: null, label: "", key: "", line: new Map(), byId: {}, tracks: new Map(), tl: [], steps: [], deep: [], comp: [],
     unresolved: [], y: NOW, t: 1, playing: false, selected: null, filter: "all", search: "",
-    scale: null, k: 1, layers: { direct: true, kin: true, deep: true, gone: true },
+    scale: null, k: 1, layers: { direct: true, kin: true, deep: true, gone: true, world: true }, world: [],
   };
 
   // ---------------------------------------------------------------- storage (per-viewer convenience only)
@@ -25,7 +25,7 @@
   // ---------------------------------------------------------------- map setup
   const svg = d3.select("#map");
   const world = svg.append("g").attr("class", "world");
-  const gLand = world.append("g"), gComp = world.append("g"), gSeg = world.append("g"), gDeep = world.append("g"),
+  const gLand = world.append("g"), gComp = world.append("g"), gWorld = world.append("g"), gSeg = world.append("g"), gDeep = world.append("g"),
     gDots = world.append("g"), gLbl = world.append("g");
   const projection = d3.geoNaturalEarth1();
   const path = d3.geoPath(projection);
@@ -108,7 +108,8 @@
 
   function fmtYear(y, short) {
     if (y == null || !isFinite(y)) return "—";
-    const r = Math.round(y);
+    // A date partway through 1969 is still 1969.
+    const r = Math.floor(y + 1e-6);
     if (r < 0) {
       const a = -r;
       const n = a >= 10000 ? Math.round(a / 1000) * 1000 : a >= 1000 ? Math.round(a / 100) * 100 : a;
@@ -143,6 +144,7 @@
     S.comp = dna.placeComposition(S.tree.dna.composition).filter((c) => !c.unplaced);
     S.tl = model.timeline(S.tree);
     buildScale();
+    S.world = model.worldEvents(S.tree, S.scale.toYear(0), S.scale.recMax);
     buildSteps();
     renderTicks();
   }
@@ -169,6 +171,10 @@
       const k = Math.round(it.year * 100) / 100;
       if (!seen.has(k)) seen.set(k, it);
       else if (it.person && isDirect(it.person.id) && !(seen.get(k).person && isDirect(seen.get(k).person.id))) seen.set(k, it);
+    }
+    if (S.layers.world) for (const e of S.world) {
+      const k = Math.round(e.year * 100) / 100;
+      if (!seen.has(k)) seen.set(k, { year: e.year, world: e });
     }
     S.steps = [...seen.entries()].sort((a, b) => a[0] - b[0]).map(([year, it]) => ({ year, it }));
   }
@@ -262,6 +268,14 @@
     }
     gDeep.selectAll("path").data(deepSegs, (d) => d.key).join("path").attr("class", (d) => d.cls).attr("d", (d) => d.d);
 
+    // World events happening now.
+    const wev = activeWorld().filter((e) => !e.global);
+    const wsel = gWorld.selectAll("g.w").data(wev, (d) => d.id).join((en) => { const g = en.append("g").attr("class", "w"); g.append("circle").attr("class", "wev"); g.append("circle").attr("class", "wev-core"); g.append("title"); return g; });
+    wsel.attr("transform", (d) => { const p = projection([d.lon, d.lat]); return `translate(${p[0]},${p[1]})`; });
+    wsel.select("circle.wev").attr("class", (d) => "wev" + (d.touches.length ? " touch" : "")).attr("r", 13 / k);
+    wsel.select("circle.wev-core").attr("r", 2.5 / k);
+    wsel.select("title").text((d) => spanText(d) + " · " + d.title);
+
     // Ancestry composition regions.
     const comp = S.layers.deep ? S.comp : [];
     gComp.selectAll("circle").data(comp, (d) => d.label).join("circle").attr("class", "comp")
@@ -300,6 +314,7 @@
       if (d.id !== sel && d.direct && !d.gone && liveDirect.length <= 14) labels.push({ key: d.id, x: d.x, y: d.y, text: d.name, cls: "lbl" });
     }
     for (const h of heads) { const p = projection(h.ll); labels.push({ key: h.id, x: p[0], y: p[1], text: h.text, cls: "lbl deep" }); }
+    for (const e of wev) { const p = projection([e.lon, e.lat]); labels.push({ key: "w:" + e.id, x: p[0] + 6 / k, y: p[1] + 18 / k, text: e.title, cls: "lbl world" }); }
     for (const c of compLbl) { const p = projection(c.ll); labels.push({ key: c.key, x: p[0], y: p[1] + c.dy - 12 / k, text: c.text, cls: c.cls, center: true }); }
     // Greedy placement in screen space: earlier labels win, overlapping ones are dropped.
     const placed = [];
@@ -317,6 +332,7 @@
   }
 
   function describe(it) {
+    if (it.world) return `<b>${esc(it.world.title)}</b>`;
     if (it.deep) return `<b>${esc(it.deep.line === "maternal" ? "Maternal" : "Paternal")} line</b> (${esc(it.deep.haplogroup)}) reaches ${esc(it.waypoint.place)}`;
     const e = it.event, p = it.person;
     const verbs = { birth: "is born", death: "dies", burial: "is buried", emigration: "emigrates from", immigration: "arrives in", residence: "lives in", military: "serves at", marriage: "marries in", education: "studies in", census: "is recorded in", naturalization: "is naturalized in" };
@@ -331,18 +347,40 @@
     let best = null;
     for (const s of S.steps) { if (s.year <= S.y + 0.001) best = s; else break; }
     const recent = best && S.y - best.year < (S.y < S.scale.recMin ? 1e6 : 6);
-    $("capWhat").innerHTML = recent ? `<span class="mono">${fmtYear(best.year, true)}</span> · ${describe(best.it)}` : "";
+    $("capWhat").innerHTML = recent && !best.it.world ? `<span class="mono">${fmtYear(best.year, true)}</span> · ${describe(best.it)}` : "";
+    const act = activeWorld().slice(0, 2);
+    $("capWorld").innerHTML = act.length ? `<span class="ttl">Meanwhile in the world</span>` + act.map((e) => {
+      const who = e.touches.filter((id) => S.byId[id] && (S.filter !== "direct" || isDirect(id))).map((id) => S.byId[id].name);
+      const tch = who.length ? `<span class="tch">Your family nearby: ${esc(who.slice(0, 3).join(", "))}${who.length > 3 ? " and " + (who.length - 3) + " more" : ""}</span>` : "";
+      return `<div><span class="wy">${esc(spanText(e))}</span> <b>${esc(e.title)}</b>. ${esc(e.text)}${tch}</div>`;
+    }).join("") : "";
+  }
+
+  function spanText(e) {
+    const a = fmtYear(Math.floor(e.year), true), b = fmtYear(Math.floor(e.end), true);
+    return e.end - e.year >= 1 && a !== b ? a.replace(" BCE", "") + "–" + b : a;
+  }
+
+  /** World events on screen now: those touching the family first, then newest. */
+  function activeWorld() {
+    if (!S.layers.world) return [];
+    return S.world.filter((e) => LM.history.isActive(e, S.y))
+      .sort((a, b) => (b.touches.length > 0) - (a.touches.length > 0) || b.year - a.year);
   }
 
   function renderTicks() {
     const el = $("ticks");
     const w = el.getBoundingClientRect().width || 600;
-    const t = d3.select(el).attr("viewBox", `0 0 ${w} 18`);
-    const marks = S.steps.map((s) => ({ x: S.scale.toT(s.year) * w, cls: s.it.deep ? "deep" : isDirect(s.it.person.id) ? "direct" : "kin", key: s.year }));
-    t.selectAll("rect").data(marks, (d) => d.key).join("rect").attr("class", (d) => "tick " + d.cls)
+    const t = d3.select(el).attr("viewBox", `0 0 ${w} 24`);
+    const marks = S.steps.filter((s) => !s.it.world).map((s) => ({ x: S.scale.toT(s.year) * w, cls: s.it.deep ? "deep" : isDirect(s.it.person.id) ? "direct" : "kin", key: s.year }));
+    const spans = S.layers.world ? S.world.map((e) => { const x0 = S.scale.toT(e.year) * w, x1 = S.scale.toT(e.end) * w; return { key: e.id, x: x0, w: Math.max(2, x1 - x0), touch: e.touches.length > 0, title: spanText(e) + " · " + e.title }; }) : [];
+    t.selectAll("rect.world").data(spans, (d) => d.key).join((en) => { const r = en.append("rect"); r.append("title"); return r; })
+      .attr("class", (d) => "tick world" + (d.touch ? " touch" : "")).attr("x", (d) => d.x).attr("y", 19).attr("width", (d) => d.w).attr("height", 4)
+      .select("title").text((d) => d.title);
+    t.selectAll("rect.fam").data(marks, (d) => d.key).join("rect").attr("class", (d) => "fam tick " + d.cls)
       .attr("x", (d) => d.x - 1).attr("y", (d) => (d.cls === "kin" ? 8 : 3)).attr("width", 2).attr("height", (d) => (d.cls === "kin" ? 8 : 13));
     const split = S.scale.split;
-    t.selectAll("line").data(split ? [split] : []).join("line").attr("class", "era-line").attr("x1", (d) => d * w).attr("x2", (d) => d * w).attr("y1", 0).attr("y2", 18);
+    t.selectAll("line").data(split ? [split] : []).join("line").attr("class", "era-line").attr("x1", (d) => d * w).attr("x2", (d) => d * w).attr("y1", 0).attr("y2", 24);
     $("scaleStart").textContent = fmtYear(S.scale.toYear(0), true);
     $("scaleMid").textContent = split ? "records begin " + fmtYear(S.scale.recMin) : fmtYear(S.scale.toYear(0.5), true);
     $("scaleEnd").textContent = fmtYear(S.scale.recMax);
@@ -417,6 +455,13 @@
     if (el) el.scrollIntoView({ block: "nearest" });
   }
 
+  /** World events this person lived near, as a short list. */
+  function histFor(p) {
+    const hs = S.world.filter((e) => e.touches.includes(p.id));
+    if (!hs.length) return "";
+    return `<h5>History around them</h5>` + hs.map((e) => `<div class="ev hist"><span class="y">${esc(spanText(e))}</span><span><span class="t">${esc(e.title)}</span></span><span class="n">${esc(e.text)}</span></div>`).join("");
+  }
+
   function renderDetail() {
     const el = $("detail");
     const p = S.selected && S.byId[S.selected];
@@ -428,6 +473,7 @@
       ${e.note ? `<span class="n">${esc(e.note)}</span>` : ""}</div>`).join("");
     el.innerHTML = `<h4>${esc(p.name)}</h4><div class="rel">${esc(rel)} · ${esc(lifespan(p))}</div>
       ${p.notes ? `<p>${esc(p.notes)}</p>` : ""}${evs || '<p class="muted">No events yet.</p>'}
+      ${histFor(p)}
       <div class="acts"><button class="btn" type="button" data-act="edit">Edit</button>
       <button class="btn" type="button" data-act="focus">Show on map</button>
       ${g === 0 ? "" : '<button class="btn" type="button" data-act="home">Trace lineage from here</button>'}
@@ -660,8 +706,8 @@
   $("zoomIn").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1.8);
   $("zoomOut").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.8);
   $("zoomFit").onclick = () => fitTo(allPoints(), true);
-  for (const [id, key] of [["lyDirect", "direct"], ["lyKin", "kin"], ["lyDeep", "deep"], ["lyGone", "gone"]]) {
-    $(id).onchange = (e) => { S.layers[key] = e.target.checked; renderMap(); };
+  for (const [id, key] of [["lyDirect", "direct"], ["lyKin", "kin"], ["lyDeep", "deep"], ["lyGone", "gone"], ["lyWorld", "world"]]) {
+    $(id).onchange = (e) => { S.layers[key] = e.target.checked; if (key === "world") { buildSteps(); renderTicks(); } renderAll(); };
   }
   const setFilter = (f) => { S.filter = f; $("fAll").setAttribute("aria-pressed", f === "all"); $("fDirect").setAttribute("aria-pressed", f === "direct"); buildSteps(); renderTicks(); buildList(); renderAll(); };
   $("fAll").onclick = () => setFilter("all");

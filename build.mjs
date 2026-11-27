@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
-const LIB_ORDER = ["gazetteer", "geocode", "gedcom", "csv", "dna", "model"];
+const LIB_ORDER = ["gazetteer", "geocode", "gedcom", "csv", "dna", "history", "model"];
 const libs = LIB_ORDER.map((n) => read(`./src/lib/${n}.js`)).join("\n");
 const css = read("./src/styles.css");
 const world = read("./vendor/countries-110m.json");

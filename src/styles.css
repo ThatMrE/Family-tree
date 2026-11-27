@@ -15,6 +15,8 @@
   --kin-soft: rgba(47, 118, 134, 0.14);
   --deep: #7354a6;
   --deep-soft: rgba(115, 84, 166, 0.14);
+  --event: #9a3a4c;
+  --event-soft: rgba(154, 58, 76, 0.12);
   --halo: #ffffff;
   --shadow: 0 8px 28px rgba(18, 38, 40, 0.12);
   --f-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
@@ -28,9 +30,11 @@
     --fg: #e2ecec; --muted: #8fa5a8; --direct: #e8b43e; --direct-soft: rgba(232, 180, 62, 0.18);
     --kin: #6cb8c7; --kin-soft: rgba(108, 184, 199, 0.16); --deep: #b29ce0; --deep-soft: rgba(178, 156, 224, 0.16);
     --halo: #0b1518; --shadow: 0 8px 28px rgba(0, 0, 0, 0.45); color-scheme: dark;
+    --event: #e48a9a; --event-soft: rgba(228, 138, 154, 0.14);
   }
 }
 :root[data-theme="dark"] {
+  --event: #e48a9a; --event-soft: rgba(228, 138, 154, 0.14);
   --bg: #0b1518; --sea: #0e1d22; --land: #1d2f34; --land-edge: #2b4248; --panel: #101e23; --line: #26393f;
   --fg: #e2ecec; --muted: #8fa5a8; --direct: #e8b43e; --direct-soft: rgba(232, 180, 62, 0.18);
   --kin: #6cb8c7; --kin-soft: rgba(108, 184, 199, 0.16); --deep: #b29ce0; --deep-soft: rgba(178, 156, 224, 0.16);
@@ -92,6 +96,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .deep-head { fill: var(--deep); stroke: var(--halo); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .lbl { font: 500 12px var(--f-body); fill: var(--fg); paint-order: stroke; stroke: var(--halo); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
 .lbl.deep { fill: var(--deep); font-style: italic; }
+.lbl.world { fill: var(--event); font-weight: 600; }
+.wev { fill: var(--event-soft); stroke: var(--event); stroke-width: 1.2px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.wev.touch { stroke-dasharray: none; stroke-width: 2px; }
+.wev-core { fill: var(--event); }
 
 .caption {
   position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: 14px; max-width: min(520px, calc(100% - 32px));
@@ -99,7 +107,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .caption .year { font-family: var(--f-display); font-size: clamp(40px, 6vw, 72px); line-height: 0.95; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .caption .what { margin-top: 6px; font-size: 13.5px; background: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--line); border-radius: var(--r); padding: 6px 10px; display: inline-block; box-shadow: var(--shadow); }
-.caption .what:empty { display: none; }
+.caption .what:empty, .caption .world:empty { display: none; }
+.caption .world {
+  margin-top: 6px; font-size: 12.5px; background: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--line);
+  border-left: 3px solid var(--event); border-radius: var(--r); padding: 6px 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 5px;
+}
+.caption .world .ttl { font: 600 10px var(--f-body); letter-spacing: 0.09em; text-transform: uppercase; color: var(--event); }
+.caption .world .wy { font-family: var(--f-mono); color: var(--muted); font-size: 11.5px; }
+.caption .world .tch { display: block; color: var(--event); font-weight: 500; }
 .caption .what b { font-weight: 600; }
 .legend {
   position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 12px;
@@ -110,6 +125,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sw.direct { border-color: var(--direct); }
 .sw.kin { border-color: var(--kin); border-top-width: 2px; }
 .sw.deep { border-color: var(--deep); border-top-style: dotted; }
+.sw.world { border-color: var(--event); border-top-style: dashed; }
 .mapbtns { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 4px; }
 .mapbtns .btn { padding: 4px 9px; background: var(--panel); }
 .notice { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: 12px; font-size: 12px; }
@@ -160,6 +176,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ev .y { font: 12px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .ev .t { text-transform: capitalize; font-weight: 500; }
 .ev .n { grid-column: 2; color: var(--muted); font-size: 12px; }
+.detail h5 { margin: 12px 0 2px; font: 600 10.5px var(--f-body); text-transform: uppercase; letter-spacing: 0.09em; color: var(--event); }
+.ev.hist .t { text-transform: none; }
 .detail .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 
 /* ---------- time scrubber */
@@ -172,7 +190,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .transport .btn { padding: 6px 10px; }
 .transport .btn.play { min-width: 74px; justify-content: center; }
 .track { position: relative; min-width: 0; }
-#ticks { display: block; width: 100%; height: 18px; }
+#ticks { display: block; width: 100%; height: 24px; }
+.tick.world { fill: var(--event); opacity: 0.55; }
+.tick.world.touch { opacity: 1; }
 .tick.direct { fill: var(--direct); }
 .tick.kin { fill: var(--kin); opacity: 0.6; }
 .tick.deep { fill: var(--deep); }
