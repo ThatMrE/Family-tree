@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "title": "The Halloran family (fictional demo)",
+    "homePersonId": "maya",
+    "note": "Every person here is invented to show how the map works. Import your own GEDCOM, CSV or DNA results to replace it."
+  },
+  "people": [
+    { "id": "maya", "name": "Maya Halloran", "sex": "F", "parents": ["david", "ngozi"], "events": [
+      { "type": "birth", "year": 1988, "place": "San Francisco, California, USA" },
+      { "type": "education", "year": 2006, "place": "Seattle, Washington, USA" },
+      { "type": "residence", "year": 2018, "place": "Tokyo, Japan", "note": "Moved for a design job" },
+      { "type": "residence", "year": 2023, "place": "Vancouver, Canada" } ] },
+    { "id": "david", "name": "David Halloran", "sex": "M", "parents": ["robert", "ruth"], "events": [
+      { "type": "birth", "year": 1956, "place": "Los Angeles, California, USA" },
+      { "type": "residence", "year": 1980, "place": "San Francisco, California, USA" } ] },
+    { "id": "ngozi", "name": "Ngozi Okafor", "sex": "F", "parents": ["emeka", "adaeze"], "events": [
+      { "type": "birth", "year": 1958, "place": "Lagos, Nigeria" },
+      { "type": "education", "year": 1977, "place": "London, England" },
+      { "type": "immigration", "year": 1982, "place": "San Francisco, California, USA" } ] },
+    { "id": "emeka", "name": "Emeka Okafor", "sex": "M", "parents": [], "events": [
+      { "type": "birth", "year": 1929, "est": true, "place": "Nigeria" },
+      { "type": "residence", "year": 1952, "place": "Lagos, Nigeria" },
+      { "type": "death", "year": 1999, "place": "Lagos, Nigeria" } ] },
+    { "id": "adaeze", "name": "Adaeze Nwosu", "sex": "F", "parents": [], "events": [
+      { "type": "birth", "year": 1933, "place": "Lagos, Nigeria" },
+      { "type": "death", "year": 2011, "place": "London, England" } ] },
+    { "id": "robert", "name": "Robert Halloran", "sex": "M", "parents": ["francis", "rosa"], "events": [
+      { "type": "birth", "year": 1925, "place": "Detroit, Michigan, USA" },
+      { "type": "military", "year": 1944, "place": "Saipan", "note": "US Marine Corps, Battle of Saipan" },
+      { "type": "residence", "year": 1950, "place": "Los Angeles, California, USA" },
+      { "type": "death", "year": 2004, "place": "Los Angeles, California, USA" } ] },
+    { "id": "ruth", "name": "Ruth Weiss", "sex": "F", "parents": ["jakob", "leah"], "events": [
+      { "type": "birth", "year": 1928, "place": "Brooklyn, New York, USA" },
+      { "type": "residence", "year": 1951, "place": "Los Angeles, California, USA" },
+      { "type": "death", "year": 2015, "place": "San Francisco, California, USA" } ] },
+    { "id": "francis", "name": "Francis Halloran", "sex": "M", "parents": ["thomas", "annie"], "events": [
+      { "type": "birth", "year": 1888, "place": "Chicago, Illinois, USA" },
+      { "type": "military", "year": 1918, "place": "Paris, France", "note": "American Expeditionary Forces" },
+      { "type": "residence", "year": 1920, "place": "Detroit, Michigan, USA" },
+      { "type": "death", "year": 1961, "place": "Detroit, Michigan, USA" } ] },
+    { "id": "rosa", "name": "Rosa Moretti", "sex": "F", "parents": ["giuseppe"], "events": [
+      { "type": "birth", "year": 1892, "place": "Naples, Italy" },
+      { "type": "emigration", "year": 1909, "place": "Naples, Italy" },
+      { "type": "immigration", "year": 1909.4, "place": "Ellis Island, New York, USA" },
+      { "type": "residence", "year": 1912, "place": "Detroit, Michigan, USA" },
+      { "type": "death", "year": 1970, "place": "Detroit, Michigan, USA" } ] },
+    { "id": "giuseppe", "name": "Giuseppe Moretti", "sex": "M", "parents": [], "events": [
+      { "type": "birth", "year": 1861, "place": "Calabria, Italy" },
+      { "type": "residence", "year": 1885, "place": "Naples, Italy" },
+      { "type": "death", "year": 1931, "place": "Naples, Italy" } ] },
+    { "id": "thomas", "name": "Thomas Halloran", "sex": "M", "parents": ["seamus", "bridget"], "events": [
+      { "type": "birth", "year": 1852, "place": "Boston, Massachusetts, USA" },
+      { "type": "residence", "year": 1879, "place": "Chicago, Illinois, USA", "note": "Railway clerk" },
+      { "type": "death", "year": 1921, "place": "Chicago, Illinois, USA" } ] },
+    { "id": "annie", "name": "Annie Doyle", "sex": "F", "parents": [], "events": [
+      { "type": "birth", "year": 1856, "place": "Cork, Ireland" },
+      { "type": "emigration", "year": 1872, "place": "Queenstown, Ireland" },
+      { "type": "immigration", "year": 1872.3, "place": "Castle Garden, New York, USA" },
+      { "type": "residence", "year": 1876, "place": "Chicago, Illinois, USA" },
+      { "type": "death", "year": 1930, "place": "Chicago, Illinois, USA" } ] },
+    { "id": "seamus", "name": "Seamus Halloran", "sex": "M", "parents": [], "events": [
+      { "type": "birth", "year": 1822, "est": true, "place": "County Mayo, Ireland" },
+      { "type": "emigration", "year": 1847, "place": "Liverpool, England", "note": "Left during the Great Famine" },
+      { "type": "immigration", "year": 1847.5, "place": "Boston, Massachusetts, USA" },
+      { "type": "death", "year": 1890, "place": "Boston, Massachusetts, USA" } ] },
+    { "id": "bridget", "name": "Bridget Keane", "sex": "F", "parents": [], "events": [
+      { "type": "birth", "year": 1826, "place": "Galway, Ireland" },
+      { "type": "immigration", "year": 1849, "place": "Boston, Massachusetts, USA" },
+      { "type": "death", "year": 1899, "place": "Boston, Massachusetts, USA" } ] },
+    { "id": "jakob", "name": "Jakob Weiss", "sex": "M", "parents": ["moshe", "chaya"], "events": [
+      { "type": "birth", "year": 1896, "place": "Brody, Galicia, Austria-Hungary" },
+      { "type": "emigration", "year": 1913, "place": "Hamburg, Germany" },
+      { "type": "immigration", "year": 1913.2, "place": "Ellis Island, New York, USA" },
+      { "type": "residence", "year": 1915, "place": "Lower East Side, New York, USA", "note": "Tailor" },
+      { "type": "residence", "year": 1926, "place": "Brooklyn, New York, USA" },
+      { "type": "death", "year": 1971, "place": "Brooklyn, New York, USA" } ] },
+    { "id": "leah", "name": "Leah Abramowitz", "sex": "F", "parents": ["sora"], "events": [
+      { "type": "birth", "year": 1899, "place": "Vilna, Russian Empire" },
+      { "type": "emigration", "year": 1921, "place": "Rotterdam, Netherlands" },
+      { "type": "immigration", "year": 1921.3, "place": "Ellis Island, New York, USA" },
+      { "type": "residence", "year": 1924, "place": "Brooklyn, New York, USA" },
+      { "type": "death", "year": 1986, "place": "Brooklyn, New York, USA" } ] },
+    { "id": "moshe", "name": "Moshe Weiss", "sex": "M", "parents": [], "events": [
+      { "type": "birth", "year": 1867, "place": "Brody, Galicia, Austria-Hungary" },
+      { "type": "residence", "year": 1905, "place": "Lemberg, Galicia" },
+      { "type": "death", "year": 1932, "place": "Lviv, Poland" } ] },
+    { "id": "chaya", "name": "Chaya Feldman", "sex": "F", "parents": [], "events": [
+      { "type": "birth", "year": 1870, "est": true, "place": "Tarnopol, Galicia" },
+      { "type": "death", "year": 1940, "est": true, "place": "Lviv, Poland" } ] },
+    { "id": "sora", "name": "Sora Katz", "sex": "F", "parents": [], "events": [
+      { "type": "birth", "year": 1873, "place": "Kovno, Russian Empire" },
+      { "type": "residence", "year": 1895, "place": "Vilna, Russian Empire" },
+      { "type": "death", "year": 1938, "place": "Vilnius, Lithuania" } ] },
+    { "id": "liam", "name": "Liam Halloran", "sex": "M", "parents": ["david", "ngozi"], "notes": "Maya's brother, shown as a relative rather than a direct ancestor.", "events": [
+      { "type": "birth", "year": 1991, "place": "San Francisco, California, USA" },
+      { "type": "residence", "year": 2015, "place": "Austin, Texas, USA" } ] },
+    { "id": "patrick", "name": "Patrick Halloran", "sex": "M", "parents": ["seamus", "bridget"], "notes": "Thomas's brother.", "events": [
+      { "type": "birth", "year": 1855, "place": "Boston, Massachusetts, USA" },
+      { "type": "residence", "year": 1885, "place": "San Francisco, California, USA", "note": "Went west after the railroad" },
+      { "type": "death", "year": 1910, "place": "San Francisco, California, USA" } ] }
+  ],
+  "dna": {
+    "composition": [
+      { "label": "British & Irish", "pct": 34.1 },
+      { "label": "Nigerian", "pct": 27.6 },
+      { "label": "Ashkenazi Jewish", "pct": 24.2 },
+      { "label": "Italian", "pct": 12.3 },
+      { "label": "Broadly Northwestern European", "pct": 1.8 }
+    ],
+    "haplogroups": { "maternal": "L3e2", "paternal": "R1b-L21" }
+  }
+}

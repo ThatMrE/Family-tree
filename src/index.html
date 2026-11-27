@@ -1,0 +1,165 @@
+<title>Lineage Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Animate where your ancestors were born and how they migrated, from deep DNA lineages to today.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif&display=swap">
+<style>
+/*@CSS@*/
+</style>
+
+<header class="bar">
+  <div class="brand">
+    <h1>Lineage Map</h1>
+    <select id="dataset" aria-label="Family tree"></select>
+  </div>
+  <nav class="actions" aria-label="Tree actions">
+    <button class="btn primary" id="btnImport" type="button">Import tree or DNA</button>
+    <button class="btn" id="btnAdd" type="button">Add person</button>
+    <button class="btn" id="btnExport" type="button">Export</button>
+  </nav>
+</header>
+
+<main class="stage">
+  <section class="mapwrap" aria-label="Migration map">
+    <svg id="map" role="img" aria-label="World map of ancestors' birthplaces and migrations"></svg>
+    <div class="caption" aria-live="polite">
+      <div class="year" id="capYear">—</div>
+      <div class="what" id="capWhat"></div>
+    </div>
+    <div class="mapbtns">
+      <button class="btn" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+      <button class="btn" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+      <button class="btn" id="zoomFit" type="button" aria-label="Fit everyone on the map">Fit</button>
+    </div>
+    <div class="legend" id="legend">
+      <label><input type="checkbox" id="lyDirect" checked> <span class="sw direct"></span> Direct ancestors</label>
+      <label><input type="checkbox" id="lyKin" checked> <span class="sw kin"></span> Other relatives</label>
+      <label><input type="checkbox" id="lyDeep" checked> <span class="sw deep"></span> DNA lineages</label>
+      <label><input type="checkbox" id="lyGone" checked> Show where the departed rest</label>
+    </div>
+    <div class="notice" id="notice"></div>
+  </section>
+
+  <aside class="panel" aria-label="People">
+    <div class="panel-head">
+      <h2>People <small id="countLabel"></small></h2>
+      <div class="seg-ctl" role="group" aria-label="Who to show">
+        <button type="button" id="fAll" aria-pressed="true">Everyone</button>
+        <button type="button" id="fDirect" aria-pressed="false">Direct line</button>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Find a person or place" aria-label="Find a person or place">
+    </div>
+    <div class="list" id="list"></div>
+    <div class="detail" id="detail" hidden></div>
+  </aside>
+
+  <footer class="timeline" aria-label="Timeline">
+    <div class="transport">
+      <button class="btn" id="prev" type="button" title="Previous event (←)">◀ Event</button>
+      <button class="btn play primary" id="play" type="button" title="Play (space)">▶ Play</button>
+      <button class="btn" id="next" type="button" title="Next event (→)">Event ▶</button>
+    </div>
+    <div class="track">
+      <svg id="ticks" aria-hidden="true"></svg>
+      <input id="scrub" type="range" min="0" max="10000" step="1" value="10000" aria-label="Year">
+      <div class="scale"><span id="scaleStart"></span><span id="scaleMid"></span><span id="scaleEnd"></span></div>
+    </div>
+    <select class="speed" id="speed" aria-label="Playback speed">
+      <option value="0.5">Slow</option>
+      <option value="1" selected>Normal</option>
+      <option value="2.5">Fast</option>
+    </select>
+  </footer>
+</main>
+
+<dialog id="dlgImport">
+  <form class="dlg" method="dialog" id="formImport">
+    <h2>Bring in your family</h2>
+    <p class="muted">Files are read in this browser and never uploaded. You can import several at once: a family tree plus your DNA results.</p>
+    <label class="drop" id="drop" for="file">
+      <b>Drop files here</b> or choose them<br>
+      <span class="muted">.ged (GEDCOM), .csv, .json, or a DNA results .csv / .txt</span>
+      <input id="file" type="file" multiple accept=".ged,.gedcom,.csv,.json,.txt,text/plain" hidden>
+    </label>
+    <div class="radio" role="radiogroup" aria-label="How to combine">
+      <label><input type="radio" name="mode" value="replace" id="modeReplace" checked> Start a new tree</label>
+      <label><input type="radio" name="mode" value="merge" id="modeMerge"> Add to the current tree</label>
+    </div>
+    <div class="sources">
+      <div><b>Ancestry</b>Trees → your tree → Tree settings → Export tree. You get a .ged file.</div>
+      <div><b>AncestryDNA</b>DNA → Ethnicity estimate. Copy the region list and paste it under DNA results below.</div>
+      <div><b>23andMe</b>Ancestry → Ancestry Composition → scroll down → Download raw data (segments .csv), or copy the percentages. Your haplogroups are under Ancestry → Haplogroups.</div>
+      <div><b>MyHeritage, FamilySearch, Geni, Gramps</b>Each has an Export to GEDCOM option.</div>
+      <div><b>A spreadsheet</b>One row per person. <button class="btn ghost" type="button" id="btnTemplate">Copy CSV template</button></div>
+    </div>
+    <div class="field">
+      <label for="dnaText">DNA results (paste)</label>
+      <textarea id="dnaText" rows="4" class="mono" placeholder="Ashkenazi Jewish 62.1%&#10;British &amp; Irish 30.4%&#10;Maternal haplogroup: K1a1b1a&#10;Paternal haplogroup: R1b-L21"></textarea>
+    </div>
+    <div class="fields">
+      <label>Maternal haplogroup (mtDNA)<input id="hapM" placeholder="e.g. H1, K1a, L3e2"></label>
+      <label>Paternal haplogroup (Y-DNA)<input id="hapP" placeholder="e.g. R1b-L21, J2, E1b1a"></label>
+    </div>
+    <div class="foot">
+      <button class="btn ghost" value="cancel" type="submit">Close</button>
+      <button class="btn primary" type="button" id="applyDna">Add DNA to this tree</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgEdit">
+  <form class="dlg" method="dialog" id="formEdit">
+    <h2 id="editTitle">Person</h2>
+    <div class="fields">
+      <label class="wide">Name<input id="eName" required></label>
+      <label>Sex<select id="eSex"><option value="">Unknown</option><option value="F">Female</option><option value="M">Male</option></select></label>
+      <label>Relationship note<input id="eRel" placeholder="e.g. mother's side"></label>
+      <label>Father<select id="eFather"></select></label>
+      <label>Mother<select id="eMother"></select></label>
+      <label class="wide">Life events, one per line: year | type | place | note
+        <textarea id="eEvents" rows="6" class="mono" placeholder="1896 | birth | Brody, Galicia&#10;1913 | emigration | Hamburg, Germany&#10;~1913 | immigration | Ellis Island, New York&#10;1971 | death | Brooklyn, New York"></textarea>
+      </label>
+      <label class="wide">Notes<textarea id="eNotes" rows="3"></textarea></label>
+    </div>
+    <p class="muted">Put ~ before a year to mark it as an estimate. Place names are matched to a built-in atlas; anything it can't place is listed on the map so you can fix it.</p>
+    <div class="foot">
+      <button class="btn danger" type="button" id="eDelete">Delete person</button>
+      <button class="btn ghost" value="cancel" type="submit">Cancel</button>
+      <button class="btn primary" type="button" id="eSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgExport">
+  <form class="dlg" method="dialog">
+    <h2>Export this tree</h2>
+    <p class="muted">This JSON holds everyone, their places and coordinates, and your DNA layers. Import it here later, or share it with a relative.</p>
+    <textarea id="exportText" rows="12" class="mono" readonly></textarea>
+    <div class="foot">
+      <button class="btn ghost" value="cancel" type="submit">Close</button>
+      <button class="btn" type="button" id="btnDownload">Download .json</button>
+      <button class="btn primary" type="button" id="btnCopy">Copy JSON</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPlaces">
+  <form class="dlg" method="dialog">
+    <h2>Places not on the map</h2>
+    <p class="muted">The built-in atlas didn't recognise these. Edit the person to use a nearby town or region, or look them up on OpenStreetMap. Only the place names are sent.</p>
+    <div class="pills" id="placeList"></div>
+    <div class="foot">
+      <button class="btn ghost" value="cancel" type="submit">Close</button>
+      <button class="btn primary" type="button" id="btnLookup">Look up on OpenStreetMap</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<!--@LIBS@-->
+<script>
+/*@WORLD@*/
+/*@PRESETS@*/
+</script>
+<!--@APP@-->

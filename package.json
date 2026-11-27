@@ -1,0 +1,12 @@
+{
+  "name": "lineage-map",
+  "version": "0.1.0",
+  "description": "Animated map of where your ancestors were born and migrated, from GEDCOM, CSV and DNA results.",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "build:artifact": "node build.mjs --artifact",
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT"
+}
