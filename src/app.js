@@ -711,6 +711,8 @@
     } catch (e) { toast("Download isn't available here. Use Copy JSON."); }
   };
   $("btnLookup").onclick = lookupOnline;
+  // Embedded viewers (e.g. claude.ai artifacts) block file downloads and outside lookups.
+  if (window.LM_EMBEDDED) { $("btnDownload").hidden = true; $("btnLookup").hidden = true; }
   $("dataset").onchange = (e) => {
     play(false);
     const v = e.target.value;
