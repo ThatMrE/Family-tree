@@ -1522,6 +1522,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
   }
 
   function layout() {
+    arcCache.clear(); mergeCache.clear();
     const r = $("map").getBoundingClientRect();
     W = Math.max(320, r.width); H = Math.max(240, r.height);
     svg.attr("viewBox", `0 0 ${W} ${H}`);
@@ -1607,6 +1608,8 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
     S.byId = model.indexById(S.tree);
     S.line = model.directLine(S.tree);
     S.tracks = new Map(S.tree.people.map((p) => [p.id, model.track(p)]));
+    // Lifespans are read every frame, so look them up once per data change.
+    S.life = new Map(S.tree.people.map((p) => [p.id, { b: model.birthYear(p), d: model.deathYear(p) }]));
     S.deep = model.deepRoutes(S.tree);
     S.comp = dna.placeComposition(S.tree.dna.composition).filter((c) => !c.unplaced);
     S.tl = model.timeline(S.tree);
@@ -1658,6 +1661,13 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
   function renderAll() { renderCaption(); renderMap(); renderListState(); }
 
   function interp(a, b, p) { return d3.geoInterpolate([a.lon, a.lat], [b.lon, b.lat])(p); }
+  const arcCache = new Map(), mergeCache = new Map();
+  /** Full arcs never change until the projection does, so build them once. */
+  function fullArc(key, a, b) {
+    let d = arcCache.get(key);
+    if (d === undefined) { d = arc(a, b, 1); arcCache.set(key, d); }
+    return d;
+  }
   function arc(a, b, p) {
     const f = d3.geoInterpolate([a.lon, a.lat], [b.lon, b.lat]);
     const n = Math.max(2, Math.ceil(24 * p));
@@ -1677,7 +1687,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
       if (!visible(p)) continue;
       const t = S.tracks.get(p.id) || [];
       const cls = isDirect(p.id) ? "direct" : "kin";
-      const dy = model.deathYear(p);
+      const dy = S.life.get(p.id).d;
       for (let i = 1; i < t.length; i++) {
         const a = t[i - 1], b = t[i];
         if (same(a, b)) continue;
@@ -1685,7 +1695,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
         const prog = (y - (b.year - dur)) / dur;
         if (prog <= 0) continue;
         const past = dy != null && y > dy + 1;
-        segs.push({ key: p.id + ":" + i, d: arc(a, b, Math.min(1, prog)), cls: "seg " + cls + (past ? " past" : "") + (sel && sel !== p.id && !past ? "" : "") });
+        segs.push({ key: p.id + ":" + i, full: prog >= 1, d: prog >= 1 ? fullArc(p.id + ":" + i + ":" + a.lat + "," + a.lon + ">" + b.lat + "," + b.lon, a, b) : arc(a, b, prog), cls: "seg " + cls + (past ? " past" : "") + (sel && sel !== p.id && !past ? "" : "") });
       }
       // Position marker.
       const pos = model.positionAt(p, y, t);
@@ -1709,12 +1719,29 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
           if (!pb || pb.lat == null || same(pb, b)) continue;
           const prog = (y - b.year + 1) / 1;
           if (prog <= 0) continue;
-          segs.push({ key: "d:" + pid + ">" + p.id, d: arc(pb, b, Math.min(1, prog)), cls: "seg descent" });
+          segs.push({ key: "d:" + pid + ">" + p.id, full: prog >= 1, d: prog >= 1 ? fullArc("d:" + pid + ">" + p.id + ":" + pb.lat + "," + b.lat, pb, b) : arc(pb, b, prog), cls: "seg descent" });
         }
       }
     }
 
-    gSeg.selectAll("path").data(segs, (d) => d.key).join("path").attr("class", (d) => d.cls).attr("d", (d) => d.d);
+    const merged = new Map();
+    const moving = [];
+    for (const sg of segs) {
+      if (!sg.d) continue;
+      if (sg.full) { const m = merged.get(sg.cls); if (m) m.push(sg.d); else merged.set(sg.cls, [sg.d]); }
+      else moving.push(sg);
+    }
+    // Rebuild a merged path only when its set of finished arcs has changed.
+    const drawn = [...merged.entries()].map(([cls, ds]) => {
+      const sig = ds.length + "|" + ds[0].length + "|" + ds[ds.length - 1].length;
+      const c = mergeCache.get(cls);
+      if (c && c.sig === sig) return { key: "all:" + cls, cls, d: c.d };
+      const d = ds.join("");
+      mergeCache.set(cls, { sig, d });
+      return { key: "all:" + cls, cls, d };
+    }).concat(moving);
+    gSeg.selectAll("path").data(drawn, (d) => d.key).join("path").attr("class", (d) => d.cls)
+      .each(function (d) { if (this.__d !== d.d) { this.setAttribute("d", d.d); this.__d = d.d; } });
 
     // Deep DNA lineages.
     const deepSegs = [], heads = [];
@@ -1762,10 +1789,12 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
       d.x = xy[0] + Math.cos(ang) * rad; d.y = xy[1] + Math.sin(ang) * rad;
     }
     dots.sort((a, b) => (a.gone - b.gone) || (a.direct - b.direct));
-    gDots.selectAll("circle.dot").data(dots, (d) => d.id).join("circle")
-      .attr("class", (d) => d.cls).attr("cx", (d) => d.x).attr("cy", (d) => d.y).attr("r", (d) => d.r / k)
-      .on("click", (ev, d) => { ev.stopPropagation(); select(d.id, false); })
-      .selectAll("title").data((d) => [d]).join("title").text((d) => d.name);
+    const setIf = (el, name, v) => { const key = "__" + name; if (el[key] !== v) { el.setAttribute(name, v); el[key] = v; } };
+    gDots.selectAll("circle.dot").data(dots, (d) => d.id)
+      .join((en) => en.append("circle").attr("data-id", (d) => d.id).call((c) => c.append("title").text((d) => d.name)))
+      .each(function (d) {
+        setIf(this, "class", d.cls); setIf(this, "cx", d.x.toFixed(2)); setIf(this, "cy", d.y.toFixed(2)); setIf(this, "r", (d.r / k).toFixed(3));
+      });
     const selDot = dots.find((d) => d.id === sel);
     gDots.selectAll("circle.ring").data(selDot ? [selDot] : []).join("circle").attr("class", "ring")
       .attr("cx", (d) => d.x).attr("cy", (d) => d.y).attr("r", 10 / k);
@@ -1892,16 +1921,18 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
     }
     if (!html) html = `<p class="empty">${q ? "No one matches “" + esc(q) + "”." : "No people yet. Import a GEDCOM or add the first person."}</p>`;
     $("list").innerHTML = html;
+    S.rows = null;
     $("countLabel").textContent = S.tree.people.length + " people · " + S.line.size + " direct";
     renderListState();
   }
 
   function renderListState() {
     const y = S.y;
-    for (const el of $("list").querySelectorAll(".row[data-id]")) {
+    if (!S.rows) S.rows = [...$("list").querySelectorAll(".row[data-id]")];
+    for (const el of S.rows) {
       const p = S.byId[el.dataset.id];
       if (!p) continue;
-      const b = model.birthYear(p), d = model.deathYear(p);
+      const { b, d } = S.life.get(p.id);
       el.classList.toggle("unborn", b != null && y < b);
       el.classList.toggle("gone", d != null && y > d);
       el.classList.toggle("alive", b != null && y >= b && (d == null || y <= d));
@@ -2196,6 +2227,8 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
     if (act === "focus") { const pts = p.events.filter((x) => x.lat != null); fitTo(pts, true); if (model.birthYear(p) != null) setYear(Math.max(model.birthYear(p), Math.min(S.y, model.deathYear(p) ?? NOW))); }
     if (act === "home") { S.tree.meta.homePersonId = p.id; changed("Tracing the direct line from " + p.name); renderDetail(); }
   });
+  // One click handler for every marker, instead of one per marker.
+  gDots.on("click", (ev) => { const id = ev.target.getAttribute && ev.target.getAttribute("data-id"); if (id) { ev.stopPropagation(); select(id, false); } });
   svg.on("click", () => { if (S.selected) { S.selected = null; renderDetail(); renderAll(); } });
 
   $("btnImport").onclick = () => { $(S.key === "custom" ? "modeMerge" : "modeReplace").checked = true; $("dlgImport").showModal(); };
