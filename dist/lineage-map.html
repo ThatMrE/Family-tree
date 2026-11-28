@@ -26,6 +26,8 @@
   --kin-soft: rgba(47, 118, 134, 0.14);
   --deep: #7354a6;
   --deep-soft: rgba(115, 84, 166, 0.14);
+  --direct-glow: #f2a900;
+  --kin-glow: #1a9cb8;
   --event: #9a3a4c;
   --event-soft: rgba(154, 58, 76, 0.12);
   --halo: #ffffff;
@@ -42,9 +44,11 @@
     --kin: #6cb8c7; --kin-soft: rgba(108, 184, 199, 0.16); --deep: #b29ce0; --deep-soft: rgba(178, 156, 224, 0.16);
     --halo: #0b1518; --shadow: 0 8px 28px rgba(0, 0, 0, 0.45); color-scheme: dark;
     --event: #e48a9a; --event-soft: rgba(228, 138, 154, 0.14);
+    --direct-glow: #ffd45c; --kin-glow: #8fe6f5;
   }
 }
 :root[data-theme="dark"] {
+  --direct-glow: #ffd45c; --kin-glow: #8fe6f5;
   --event: #e48a9a; --event-soft: rgba(228, 138, 154, 0.14);
   --bg: #0b1518; --sea: #0e1d22; --land: #1d2f34; --land-edge: #2b4248; --panel: #101e23; --line: #26393f;
   --fg: #e2ecec; --muted: #8fa5a8; --direct: #e8b43e; --direct-soft: rgba(232, 180, 62, 0.18);
@@ -93,6 +97,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .seg.deep { stroke: var(--deep); stroke-width: 2px; stroke-dasharray: 1 6; opacity: 0.9; }
 .seg.deep.paternal { stroke-dasharray: 8 5; }
 .seg.past { opacity: 0.32; }
+.glow-layer path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.glow-halo { stroke-width: 11px; stroke-opacity: 0.5; }
+.glow-halo.direct, .glow-halo.descent { stroke: var(--direct-glow); }
+.glow-halo.kin { stroke: var(--kin-glow); }
+.glow-core { stroke-width: 3.6px; }
+.glow-core.direct { stroke: var(--direct-glow); }
+.glow-core.kin { stroke: var(--kin-glow); }
+.glow-core.descent { stroke: var(--direct-glow); stroke-width: 2.4px; stroke-dasharray: 3 5; }
+@media (prefers-reduced-motion: no-preference) {
+  .glow-halo { animation: glow-breathe 2.4s ease-in-out infinite; }
+  @keyframes glow-breathe { 0%, 100% { stroke-opacity: 0.38; } 50% { stroke-opacity: 0.62; } }
+}
 .seg.dim { opacity: 0.12; }
 .comp { fill: var(--deep-soft); stroke: var(--deep); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-opacity: 0.6; }
 .comp-label { font: 500 11px var(--f-body); fill: var(--deep); paint-order: stroke; stroke: var(--halo); stroke-width: 3px; }
@@ -1492,7 +1508,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
   // ---------------------------------------------------------------- map setup
   const svg = d3.select("#map");
   const world = svg.append("g").attr("class", "world");
-  const gLand = world.append("g"), gComp = world.append("g"), gWorld = world.append("g"), gSeg = world.append("g"), gDeep = world.append("g"),
+  const gLand = world.append("g"), gComp = world.append("g"), gWorld = world.append("g"), gSeg = world.append("g"), gGlow = world.append("g").attr("class", "glow-layer"), gDeep = world.append("g"),
     gDots = world.append("g"), gLbl = world.append("g");
   const projection = d3.geoNaturalEarth1();
   const path = d3.geoPath(projection);
@@ -1707,7 +1723,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
         const gold = cls === "direct";
         const past = !gold && dy != null && y > dy + 1;
         const op = gold && prog >= 1 && sel !== p.id ? goldFade(y - b.year) : 1;
-        segs.push({ key: p.id + ":" + i, full: prog >= 1, op, d: prog >= 1 ? fullArc(p.id + ":" + i + ":" + a.lat + "," + a.lon + ">" + b.lat + "," + b.lon, a, b) : arc(a, b, prog), cls: "seg " + cls + (past ? " past" : "") });
+        segs.push({ key: p.id + ":" + i, full: prog >= 1, op, d: prog >= 1 ? fullArc(p.id + ":" + i + ":" + a.lat + "," + a.lon + ">" + b.lat + "," + b.lon, a, b) : arc(a, b, prog), cls: "seg " + cls + (past ? " past" : ""), glow: sel === p.id ? cls : null });
       }
       // Position marker.
       const pos = model.positionAt(p, y, t);
@@ -1732,7 +1748,7 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
           const prog = (y - b.year + 1) / 1;
           if (prog <= 0) continue;
           const op = prog >= 1 && sel !== p.id && sel !== pid ? goldFade(y - b.year) : 1;
-          segs.push({ key: "d:" + pid + ">" + p.id, full: prog >= 1, op, d: prog >= 1 ? fullArc("d:" + pid + ">" + p.id + ":" + pb.lat + "," + b.lat, pb, b) : arc(pb, b, prog), cls: "seg descent" });
+          segs.push({ key: "d:" + pid + ">" + p.id, full: prog >= 1, op, d: prog >= 1 ? fullArc("d:" + pid + ">" + p.id + ":" + pb.lat + "," + b.lat, pb, b) : arc(pb, b, prog), cls: "seg descent", glow: sel === p.id || sel === pid ? "descent" : null });
         }
       }
     }
@@ -1755,6 +1771,13 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
       mergeCache.set(mk, { sig, d });
       return { key: "all:" + mk, cls, op, d };
     }).concat(moving);
+    // The selected person's routes: a soft blurred halo under a brighter, thicker line.
+    const glows = segs.filter((sg) => sg.glow && sg.d);
+    const halo = glows.map((sg) => ({ key: "h:" + sg.key, d: sg.d, cls: "glow-halo " + sg.glow }));
+    const core = glows.map((sg) => ({ key: "c:" + sg.key, d: sg.d, cls: "glow-core " + sg.glow }));
+    gGlow.selectAll("path").data(halo.concat(core), (d) => d.key).join("path")
+      .attr("class", (d) => d.cls).attr("d", (d) => d.d)
+      .style("filter", (d) => (d.cls.startsWith("glow-halo") ? `blur(${(3 / k).toFixed(3)}px)` : null));
     gSeg.selectAll("path").data(drawn, (d) => d.key).join("path").attr("class", (d) => d.cls)
       .each(function (d) {
         if (this.__d !== d.d) { this.setAttribute("d", d.d); this.__d = d.d; }

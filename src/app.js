@@ -25,7 +25,7 @@
   // ---------------------------------------------------------------- map setup
   const svg = d3.select("#map");
   const world = svg.append("g").attr("class", "world");
-  const gLand = world.append("g"), gComp = world.append("g"), gWorld = world.append("g"), gSeg = world.append("g"), gDeep = world.append("g"),
+  const gLand = world.append("g"), gComp = world.append("g"), gWorld = world.append("g"), gSeg = world.append("g"), gGlow = world.append("g").attr("class", "glow-layer"), gDeep = world.append("g"),
     gDots = world.append("g"), gLbl = world.append("g");
   const projection = d3.geoNaturalEarth1();
   const path = d3.geoPath(projection);
@@ -240,7 +240,7 @@
         const gold = cls === "direct";
         const past = !gold && dy != null && y > dy + 1;
         const op = gold && prog >= 1 && sel !== p.id ? goldFade(y - b.year) : 1;
-        segs.push({ key: p.id + ":" + i, full: prog >= 1, op, d: prog >= 1 ? fullArc(p.id + ":" + i + ":" + a.lat + "," + a.lon + ">" + b.lat + "," + b.lon, a, b) : arc(a, b, prog), cls: "seg " + cls + (past ? " past" : "") });
+        segs.push({ key: p.id + ":" + i, full: prog >= 1, op, d: prog >= 1 ? fullArc(p.id + ":" + i + ":" + a.lat + "," + a.lon + ">" + b.lat + "," + b.lon, a, b) : arc(a, b, prog), cls: "seg " + cls + (past ? " past" : ""), glow: sel === p.id ? cls : null });
       }
       // Position marker.
       const pos = model.positionAt(p, y, t);
@@ -265,7 +265,7 @@
           const prog = (y - b.year + 1) / 1;
           if (prog <= 0) continue;
           const op = prog >= 1 && sel !== p.id && sel !== pid ? goldFade(y - b.year) : 1;
-          segs.push({ key: "d:" + pid + ">" + p.id, full: prog >= 1, op, d: prog >= 1 ? fullArc("d:" + pid + ">" + p.id + ":" + pb.lat + "," + b.lat, pb, b) : arc(pb, b, prog), cls: "seg descent" });
+          segs.push({ key: "d:" + pid + ">" + p.id, full: prog >= 1, op, d: prog >= 1 ? fullArc("d:" + pid + ">" + p.id + ":" + pb.lat + "," + b.lat, pb, b) : arc(pb, b, prog), cls: "seg descent", glow: sel === p.id || sel === pid ? "descent" : null });
         }
       }
     }
@@ -288,6 +288,13 @@
       mergeCache.set(mk, { sig, d });
       return { key: "all:" + mk, cls, op, d };
     }).concat(moving);
+    // The selected person's routes: a soft blurred halo under a brighter, thicker line.
+    const glows = segs.filter((sg) => sg.glow && sg.d);
+    const halo = glows.map((sg) => ({ key: "h:" + sg.key, d: sg.d, cls: "glow-halo " + sg.glow }));
+    const core = glows.map((sg) => ({ key: "c:" + sg.key, d: sg.d, cls: "glow-core " + sg.glow }));
+    gGlow.selectAll("path").data(halo.concat(core), (d) => d.key).join("path")
+      .attr("class", (d) => d.cls).attr("d", (d) => d.d)
+      .style("filter", (d) => (d.cls.startsWith("glow-halo") ? `blur(${(3 / k).toFixed(3)}px)` : null));
     gSeg.selectAll("path").data(drawn, (d) => d.key).join("path").attr("class", (d) => d.cls)
       .each(function (d) {
         if (this.__d !== d.d) { this.setAttribute("d", d.d); this.__d = d.d; }
