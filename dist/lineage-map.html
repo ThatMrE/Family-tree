@@ -1676,6 +1676,16 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
   }
   const same = (a, b) => Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lon - b.lon) < 0.01;
 
+  // Gold traces stay bright for a few years after they're drawn, then fade to
+  // a faint trail. Levels are rounded so finished arcs can still be merged.
+  const FADE_HOLD = 6, FADE_SPAN = 30, FADE_FLOOR = 0.2, FADE_STEPS = 12;
+  function goldFade(age) {
+    if (age <= FADE_HOLD) return 1;
+    const u = Math.min(1, (age - FADE_HOLD) / FADE_SPAN);
+    const eased = u * u * (3 - 2 * u); // smoothstep: gentle start and finish
+    return Math.max(FADE_FLOOR, Math.round((1 - (1 - FADE_FLOOR) * eased) * FADE_STEPS) / FADE_STEPS);
+  }
+
   function renderMap() {
     if (!S.tree) return;
     const y = S.y, k = S.k;
@@ -1694,8 +1704,10 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
         const dur = Math.min(2, Math.max(0.4, b.year - a.year));
         const prog = (y - (b.year - dur)) / dur;
         if (prog <= 0) continue;
-        const past = dy != null && y > dy + 1;
-        segs.push({ key: p.id + ":" + i, full: prog >= 1, d: prog >= 1 ? fullArc(p.id + ":" + i + ":" + a.lat + "," + a.lon + ">" + b.lat + "," + b.lon, a, b) : arc(a, b, prog), cls: "seg " + cls + (past ? " past" : "") + (sel && sel !== p.id && !past ? "" : "") });
+        const gold = cls === "direct";
+        const past = !gold && dy != null && y > dy + 1;
+        const op = gold && prog >= 1 && sel !== p.id ? goldFade(y - b.year) : 1;
+        segs.push({ key: p.id + ":" + i, full: prog >= 1, op, d: prog >= 1 ? fullArc(p.id + ":" + i + ":" + a.lat + "," + a.lon + ">" + b.lat + "," + b.lon, a, b) : arc(a, b, prog), cls: "seg " + cls + (past ? " past" : "") });
       }
       // Position marker.
       const pos = model.positionAt(p, y, t);
@@ -1719,7 +1731,8 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
           if (!pb || pb.lat == null || same(pb, b)) continue;
           const prog = (y - b.year + 1) / 1;
           if (prog <= 0) continue;
-          segs.push({ key: "d:" + pid + ">" + p.id, full: prog >= 1, d: prog >= 1 ? fullArc("d:" + pid + ">" + p.id + ":" + pb.lat + "," + b.lat, pb, b) : arc(pb, b, prog), cls: "seg descent" });
+          const op = prog >= 1 && sel !== p.id && sel !== pid ? goldFade(y - b.year) : 1;
+          segs.push({ key: "d:" + pid + ">" + p.id, full: prog >= 1, op, d: prog >= 1 ? fullArc("d:" + pid + ">" + p.id + ":" + pb.lat + "," + b.lat, pb, b) : arc(pb, b, prog), cls: "seg descent" });
         }
       }
     }
@@ -1728,20 +1741,27 @@ window.LM_PRESETS = [{"key":"demo","label":"The Halloran family (fictional demo)
     const moving = [];
     for (const sg of segs) {
       if (!sg.d) continue;
-      if (sg.full) { const m = merged.get(sg.cls); if (m) m.push(sg.d); else merged.set(sg.cls, [sg.d]); }
+      if (sg.full) { const mk = sg.cls + "@" + sg.op; const m = merged.get(mk); if (m) m.push(sg.d); else merged.set(mk, [sg.d]); }
       else moving.push(sg);
     }
     // Rebuild a merged path only when its set of finished arcs has changed.
-    const drawn = [...merged.entries()].map(([cls, ds]) => {
+    const drawn = [...merged.entries()].map(([mk, ds]) => {
+      const [cls, opS] = mk.split("@");
+      const op = +opS;
       const sig = ds.length + "|" + ds[0].length + "|" + ds[ds.length - 1].length;
-      const c = mergeCache.get(cls);
-      if (c && c.sig === sig) return { key: "all:" + cls, cls, d: c.d };
+      const c = mergeCache.get(mk);
+      if (c && c.sig === sig) return { key: "all:" + mk, cls, op, d: c.d };
       const d = ds.join("");
-      mergeCache.set(cls, { sig, d });
-      return { key: "all:" + cls, cls, d };
+      mergeCache.set(mk, { sig, d });
+      return { key: "all:" + mk, cls, op, d };
     }).concat(moving);
     gSeg.selectAll("path").data(drawn, (d) => d.key).join("path").attr("class", (d) => d.cls)
-      .each(function (d) { if (this.__d !== d.d) { this.setAttribute("d", d.d); this.__d = d.d; } });
+      .each(function (d) {
+        if (this.__d !== d.d) { this.setAttribute("d", d.d); this.__d = d.d; }
+        // stroke-opacity multiplies with the class's own opacity, so the fade sits on top of the style.
+        const so = d.op != null && d.op < 1 ? String(d.op) : "";
+        if (this.__so !== so) { this.style.strokeOpacity = so; this.__so = so; }
+      });
 
     // Deep DNA lineages.
     const deepSegs = [], heads = [];
