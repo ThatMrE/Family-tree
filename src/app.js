@@ -756,11 +756,187 @@
     clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 5200);
   }
 
+  // ---------------------------------------------------------------- story mode
+  // Auto-tours the direct line, oldest ancestor first: fly to each person,
+  // play their years, tell their story, then hand on to the next generation.
+  const reduceMotion = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
+  const ST = { on: false, paused: false, token: 0, chapters: [], i: 0 };
+
+  function storyChapters() {
+    const chs = [];
+    if (S.deep.length) chs.push({ kind: "deep" });
+    const people = S.tree.people
+      .filter((p) => isDirect(p.id) && S.life.get(p.id).b != null && (S.tracks.get(p.id) || []).length)
+      .sort((a, b) => S.life.get(a.id).b - S.life.get(b.id).b);
+    for (const p of people) chs.push({ kind: "person", p });
+    chs.push({ kind: "end" });
+    return chs;
+  }
+
+  const VERBS = { birth: "was born in", christening: "was christened in", baptism: "was baptised in", residence: "lived in",
+    immigration: "arrived in", emigration: "set out from", naturalization: "was naturalized in", census: "was counted in the census in",
+    military: "served at", education: "studied in", graduation: "graduated in", marriage: "married in", occupation: "worked in",
+    arrival: "arrived in", departure: "left", death: "died in", burial: "was buried in", retirement: "retired in" };
+  const yr = (e) => (e.est ? "around " : "") + fmtYear(Math.floor(e.year), true);
+  const short = (pl) => pl.split(",").slice(0, 2).join(",").trim();
+
+  function narrate(p) {
+    const evs = p.events.filter((e) => e.year != null && e.place).sort((a, b) => a.year - b.year);
+    const first = (p.name.split(" ")[0] || p.name).replace(/\(.*/, "").trim() || p.name;
+    const lines = evs.map((e, i) => {
+      let v = VERBS[e.type] || e.type + " in";
+      if (/ in$/.test(v) && /\b(island|garden|harbou?r|beach|camp|fort)\b/i.test(short(e.place))) v = v.replace(/ in$/, " at");
+      // Alternate name and pronoun so the paragraph doesn't repeat the name every sentence.
+      const pron = p.sex === "F" ? "she" : p.sex === "M" ? "he" : "";
+      const who = i === 0 || !(i % 2) || !pron ? esc(i === 0 ? p.name : first) : pron;
+      return `In ${esc(yr(e))}, ${who} ${esc(v)} ${esc(short(e.place))}${e.note ? ` (${esc(e.note.replace(/\.$/, ""))})` : ""}.`;
+    });
+    const g = S.line.get(p.id);
+    const kid = S.tree.people.find((c) => c.parents.includes(p.id) && isDirect(c.id) && S.line.get(c.id) === g - 1);
+    if (kid && g > 0) lines.push(`${p.sex === "F" ? "Mother" : p.sex === "M" ? "Father" : "Parent"} of ${esc(kid.name)}.`);
+    return lines.join(" ");
+  }
+
+  function chapterPoints(ch) {
+    if (ch.kind === "deep") return S.deep.flatMap((r) => r.waypoints);
+    if (ch.kind === "end") return allPoints();
+    const pts = ch.p.events.filter((e) => e.lat != null);
+    for (const pid of ch.p.parents) { const pb = S.byId[pid] && model.birthEvent(S.byId[pid]); if (pb && pb.lat != null) pts.push(pb); }
+    return pts;
+  }
+
+  /** Waits ms of un-paused time. Rejects if the story was stopped or restarted. */
+  function storyWait(ms, onFrame) {
+    const tok = ST.token;
+    return new Promise((res, rej) => {
+      let done = 0, last = performance.now();
+      const tick = (now) => {
+        if (tok !== ST.token || !ST.on) return rej(new Error("story stopped"));
+        const dt = now - last; last = now;
+        if (!ST.paused) done += dt;
+        const u = Math.min(1, done / ms);
+        if (onFrame) onFrame(u);
+        if (u >= 1) return res();
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  const speed = () => +$("speed").value || 1;
+  const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+
+  function storyCard(ch, i, n) {
+    const el = $("story");
+    let kicker, title, meta = "", body = "", hist = "";
+    if (ch.kind === "deep") {
+      kicker = "Prologue";
+      title = "Before the records";
+      body = S.deep.map((r) => `Your ${r.line} line (${esc(r.haplogroup)}) runs ${esc(r.waypoints.map((w) => w.place).filter((x, k, a) => x !== a[k - 1]).join(" → "))}.`).join(" ") +
+        " These routes are a simplified model of where each branch arose, not one person's journey.";
+    } else if (ch.kind === "end") {
+      kicker = "Epilogue";
+      title = "The line that leads to you";
+      const home = S.byId[S.tree.meta.homePersonId];
+      body = `${S.line.size} people in the direct line${home ? ", ending with " + esc(home.name) : ""}. Every gold route on the map is one of their moves.`;
+    } else {
+      const p = ch.p, g = S.line.get(p.id);
+      kicker = `Chapter ${i + (S.deep.length ? 0 : 1)} of ${n - 1 - (S.deep.length ? 1 : 0)}`;
+      title = esc(p.name);
+      meta = `${esc(g === 0 ? "You" : model.generationLabel(g).replace(/s$/, ""))} · ${esc(lifespan(p))}`;
+      body = narrate(p);
+      // The two most local events they lived through, shown in date order.
+      const near = S.world.filter((e) => e.touches.includes(p.id))
+        .sort((a, b) => (a.radius || 9999) - (b.radius || 9999)).slice(0, 2).sort((a, b) => a.year - b.year);
+      if (near.length) hist = "Around them: " + near.map((e) => `${esc(e.title)} (${esc(spanText(e))})`).join("; ") + ".";
+    }
+    el.innerHTML = `<div class="st-kick">${kicker}</div><h3>${title}</h3>${meta ? `<div class="st-meta">${meta}</div>` : ""}
+      <p>${body}</p>${hist ? `<p class="st-hist">${hist}</p>` : ""}
+      <div class="st-bar" aria-hidden="true"><i style="width:${Math.round(((i + 1) / n) * 100)}%"></i></div>
+      <div class="st-ctl">
+        <button class="btn" type="button" data-st="prev" ${i === 0 ? "disabled" : ""}>◀ Back</button>
+        <button class="btn" type="button" data-st="pause">${ST.paused ? "▶ Resume" : "❚❚ Pause"}</button>
+        <button class="btn" type="button" data-st="next" ${i >= n - 1 ? "disabled" : ""}>Next ▶</button>
+        <button class="btn ghost" type="button" data-st="end">End story</button>
+      </div>`;
+    el.hidden = false;
+  }
+
+  async function runChapter(i) {
+    ST.i = i;
+    const ch = ST.chapters[i], n = ST.chapters.length;
+    storyCard(ch, i, n);
+    const fly = reduceMotion ? 0 : 900;
+    fitTo(chapterPoints(ch), !reduceMotion);
+    if (ch.kind === "deep") {
+      S.selected = null; renderDetail();
+      setT(0);
+      await storyWait(fly);
+      const t1 = S.scale.toT(S.scale.recMin);
+      await storyWait(9000 / speed(), (u) => setT(t1 * ease(u)));
+      await storyWait(1500 / speed());
+    } else if (ch.kind === "end") {
+      S.selected = null; renderDetail();
+      const y0 = S.y;
+      await storyWait(fly);
+      await storyWait(2500 / speed(), (u) => setYear(y0 + (S.scale.recMax - y0) * ease(u)));
+      ST.on = false; // story finishes; the card stays until closed
+      $("story").querySelector('[data-st="pause"]').disabled = true;
+      $("btnStory").textContent = "✦ Story";
+      return;
+    } else {
+      const p = ch.p;
+      const life = S.life.get(p.id);
+      const evYears = p.events.filter((e) => e.year != null).map((e) => e.year);
+      const y0 = life.b - 0.6, y1 = Math.max(life.b + 1, Math.min(Math.max(...evYears) + 0.3, life.d != null ? life.d + 0.3 : 1e9, S.scale.recMax));
+      S.selected = p.id; renderDetail();
+      setYear(y0);
+      await storyWait(fly);
+      const dur = Math.min(7000, Math.max(2800, (y1 - y0) * 70)) / speed();
+      await storyWait(dur, (u) => setYear(y0 + (y1 - y0) * ease(u)));
+      await storyWait(2600 / speed());
+    }
+    return runChapter(i + 1);
+  }
+
+  function startStory(from) {
+    play(false);
+    ST.token++;
+    ST.on = true; ST.paused = false;
+    ST.chapters = from != null && ST.chapters.length ? ST.chapters : storyChapters();
+    $("btnStory").textContent = "■ Stop story";
+    document.querySelector(".mapwrap").classList.add("storying");
+    runChapter(from || 0).catch(() => {});
+  }
+  function endStory() {
+    if (!ST.on && $("story").hidden) return;
+    ST.token++; ST.on = false; ST.paused = false;
+    $("story").hidden = true;
+    $("btnStory").textContent = "✦ Story";
+    document.querySelector(".mapwrap").classList.remove("storying");
+  }
+  function storyJump(d) {
+    const i = Math.max(0, Math.min(ST.chapters.length - 1, ST.i + d));
+    startStory(i);
+  }
+  function storyPause(on) {
+    ST.paused = on;
+    const b = $("story").querySelector('[data-st="pause"]');
+    if (b) b.textContent = on ? "▶ Resume" : "❚❚ Pause";
+  }
+
   // ---------------------------------------------------------------- wiring
-  $("scrub").addEventListener("input", (e) => { play(false); setT(+e.target.value / 10000); });
-  $("play").onclick = () => play(!S.playing);
-  $("prev").onclick = () => step(-1);
-  $("next").onclick = () => step(1);
+  $("scrub").addEventListener("input", (e) => { endStory(); play(false); setT(+e.target.value / 10000); });
+  $("play").onclick = () => { endStory(); play(!S.playing); };
+  $("prev").onclick = () => { endStory(); step(-1); };
+  $("next").onclick = () => { endStory(); step(1); };
+  $("btnStory").onclick = () => (ST.on ? endStory() : startStory());
+  $("story").addEventListener("click", (e) => {
+    const a = e.target.dataset && e.target.dataset.st;
+    if (a === "pause") storyPause(!ST.paused);
+    else if (a === "next") storyJump(1);
+    else if (a === "prev") storyJump(-1);
+    else if (a === "end") endStory();
+  });
   $("zoomIn").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1.8);
   $("zoomOut").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.8);
   $("zoomFit").onclick = () => fitTo(allPoints(), true);
@@ -772,6 +948,7 @@
   $("fDirect").onclick = () => setFilter("direct");
   $("search").addEventListener("input", (e) => { S.search = e.target.value; buildList(); });
   $("list").addEventListener("click", (e) => {
+    if (e.target.closest(".row")) endStory();
     const row = e.target.closest(".row");
     if (!row) return;
     if (row.dataset.deep) { play(false); setT(0); return; }
@@ -820,12 +997,19 @@
   // Embedded viewers (e.g. claude.ai artifacts) block file downloads and outside lookups.
   if (window.LM_EMBEDDED) { $("btnDownload").hidden = true; $("btnLookup").hidden = true; }
   $("dataset").onchange = (e) => {
+    endStory();
     play(false);
     const v = e.target.value;
     if (v === "saved") { const s = loadLocal(); if (s && s.tree) loadTree(s.tree, s.label, "custom"); }
     else { const p = PRESETS.find((x) => "preset:" + x.key === v); if (p) loadTree(JSON.parse(JSON.stringify(p.data)), p.label, p.key); }
   };
   document.addEventListener("keydown", (e) => {
+    if (!$("story").hidden && !e.target.closest("input, textarea, select, dialog")) {
+      if (e.key === "Escape") { endStory(); return; }
+      if (ST.on && e.key === " ") { e.preventDefault(); storyPause(!ST.paused); return; }
+      if (ST.on && e.key === "ArrowRight") { e.preventDefault(); storyJump(1); return; }
+      if (ST.on && e.key === "ArrowLeft") { e.preventDefault(); storyJump(-1); return; }
+    }
     if (e.target.closest("input, textarea, select, dialog")) return;
     if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
@@ -845,5 +1029,5 @@
   else if (PRESETS.length) loadTree(JSON.parse(JSON.stringify(PRESETS[0].data)), PRESETS[0].label, PRESETS[0].key);
   else loadTree({ meta: { title: "New tree" }, people: [] }, "New tree", "custom");
 
-  window.LineageMap = { state: S, setYear, loadTree, step };
+  window.LineageMap = { state: S, setYear, loadTree, step, startStory, endStory, story: ST };
 })();

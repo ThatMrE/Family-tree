@@ -40,6 +40,7 @@
       <label><input type="checkbox" id="lyGone" checked> Show where the departed rest</label>
     </div>
     <div class="notice" id="notice"></div>
+    <section class="story" id="story" aria-live="polite" aria-label="Story mode" hidden></section>
   </section>
 
   <aside class="panel" aria-label="People">
@@ -60,6 +61,7 @@
       <button class="btn" id="prev" type="button" title="Previous event (←)">◀ Event</button>
       <button class="btn play primary" id="play" type="button" title="Play (space)">▶ Play</button>
       <button class="btn" id="next" type="button" title="Next event (→)">Event ▶</button>
+      <button class="btn story-btn" id="btnStory" type="button" title="Auto-tour the direct line, oldest ancestor first">✦ Story</button>
     </div>
     <div class="track">
       <svg id="ticks" aria-hidden="true"></svg>
