@@ -37,6 +37,28 @@ mkdirSync(new URL("./dist/", import.meta.url), { recursive: true });
 writeFileSync(new URL("./dist/lineage-map.html", import.meta.url), page({ presets: [demoPreset], inlineLibs: true, standalone: true }));
 console.log("wrote dist/lineage-map.html");
 
+// --site <file>: a public, demo-only edition for elliotroth.com/research/.
+// That site is sans-serif only with no italics, so the display face and the
+// italic DNA labels are swapped out, and a link leads back to the research page.
+const siteIdx = process.argv.indexOf("--site");
+if (siteIdx > 0) {
+  const out = process.argv[siteIdx + 1];
+  let html = page({ presets: [demoPreset], inlineLibs: true, standalone: true })
+    .replace(/family=IBM\+Plex\+Mono:wght@400;500&family=IBM\+Plex\+Sans:wght@400;500;600&family=Instrument\+Serif&display=swap/, "family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap")
+    .replace("</style>", `
+/* elliotroth.com edition: sans-serif only, no italics */
+:root { --f-display: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.brand h1, .panel-head h2, .detail h4, .story h3, .dlg h2 { font-weight: 700; letter-spacing: -0.01em; }
+.caption .year { font-weight: 700; letter-spacing: -0.03em; }
+.lbl.deep { font-style: normal; }
+a.btn { text-decoration: none; }
+</style>`)
+    .replace('<nav class="actions" aria-label="Tree actions">', '<nav class="actions" aria-label="Tree actions">\n    <a class="btn ghost" href="/research/#lineage-map">← Research</a>');
+  if (!html.includes('href="/research/#lineage-map"') || html.includes("Instrument+Serif")) throw new Error("site edition substitutions failed");
+  writeFileSync(out, html);
+  console.log("wrote " + out);
+}
+
 const wantArtifact = process.argv.includes("--artifact");
 const privDir = new URL("./private/", import.meta.url);
 const personal = existsSync(privDir)
