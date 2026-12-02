@@ -127,6 +127,10 @@
     S.key = key || "custom";
     S.unresolved = model.geocodeTree(S.tree);
     S.selected = null;
+    // Big trees leave thousands of departed rings behind; start with them hidden.
+    S.layers.gone = S.tree.people.length <= 400;
+    $("lyGone").checked = S.layers.gone;
+    S.routeCount = 0;
     recompute();
     buildList();
     layout();
@@ -211,19 +215,38 @@
 
   // Gold traces stay bright for a few years after they're drawn, then fade to
   // a faint trail. Levels are rounded so finished arcs can still be merged.
-  const FADE_HOLD = 6, FADE_SPAN = 30, FADE_FLOOR = 0.2, FADE_STEPS = 12;
-  function goldFade(age) {
-    if (age <= FADE_HOLD) return 1;
-    const u = Math.min(1, (age - FADE_HOLD) / FADE_SPAN);
-    const eased = u * u * (3 - 2 * u); // smoothstep: gentle start and finish
-    return Math.max(FADE_FLOOR, Math.round((1 - (1 - FADE_FLOOR) * eased) * FADE_STEPS) / FADE_STEPS);
+  // Every finished route stays bright for a few years, then recedes to a faint
+  // trail so the map shows what is happening now. Relatives recede further than
+  // the direct line. The more routes on screen, the softer each finished one,
+  // and choosing a person quiets everyone else's. Levels are rounded so finished
+  // arcs can still be drawn as a handful of merged paths.
+  const FADE_HOLD = 4, FADE_SPAN = 24, FADE_STEPS = 16;
+  const FADE_FLOOR = { direct: 0.16, descent: 0.12, kin: 0.08 };
+  function routeFade(age, kind, density, focusDim) {
+    let o = 1;
+    if (age > FADE_HOLD) {
+      const u = Math.min(1, (age - FADE_HOLD) / FADE_SPAN);
+      const eased = u * u * (3 - 2 * u); // smoothstep: gentle start and finish
+      const floor = (FADE_FLOOR[kind] || 0.1) * density;
+      // Density only deepens the fade: a move that just happened stays bright.
+      o = 1 - (1 - floor) * Math.min(1, eased + (1 - density) * u);
+    }
+    o *= focusDim;
+    return Math.max(0.04, Math.round(o * FADE_STEPS) / FADE_STEPS);
   }
+  const goldFade = (age) => routeFade(age, "direct", 1, 1);
 
   function renderMap() {
     if (!S.tree) return;
     const y = S.y, k = S.k;
     const segs = [], dots = [], labels = [];
     const sel = S.selected;
+    const narrow = W < 600;
+    // Busy maps soften finished routes: about 30 on screen keep full strength.
+    const density = Math.min(1, Math.sqrt(30 / Math.max(30, S.routeCount || 0)));
+    const focusDim = sel ? 0.55 : 1;
+    let routeCount = 0;
+    const big = S.tree.people.length > 400;
 
     // Migrations for each person, drawn up to the current year.
     for (const p of S.tree.people) {
@@ -237,10 +260,9 @@
         const dur = Math.min(2, Math.max(0.4, b.year - a.year));
         const prog = (y - (b.year - dur)) / dur;
         if (prog <= 0) continue;
-        const gold = cls === "direct";
-        const past = !gold && dy != null && y > dy + 1;
-        const op = gold && prog >= 1 && sel !== p.id ? goldFade(y - b.year) : 1;
-        segs.push({ key: p.id + ":" + i, full: prog >= 1, op, d: prog >= 1 ? fullArc(p.id + ":" + i + ":" + a.lat + "," + a.lon + ">" + b.lat + "," + b.lon, a, b) : arc(a, b, prog), cls: "seg " + cls + (past ? " past" : ""), glow: sel === p.id ? cls : null });
+        routeCount++;
+        const op = prog >= 1 && sel !== p.id ? routeFade(y - b.year, cls, density, focusDim) : 1;
+        segs.push({ key: p.id + ":" + i, full: prog >= 1, op, d: prog >= 1 ? fullArc(p.id + ":" + i + ":" + a.lat + "," + a.lon + ">" + b.lat + "," + b.lon, a, b) : arc(a, b, prog), cls: "seg " + cls, glow: sel === p.id ? cls : null });
       }
       // Position marker.
       const pos = model.positionAt(p, y, t);
@@ -248,7 +270,8 @@
         const ll = pos.moving ? interp(pos.from, pos.to, pos.progress) : [pos.lon, pos.lat];
         const gone = dy != null && y > dy;
         if (gone && !S.layers.gone) continue;
-        dots.push({ id: p.id, ll, cls: "dot " + cls + (gone ? " gone" : "") + (pos.inferred ? " inferred" : ""), r: (isDirect(p.id) ? 5.5 : 4) * (gone ? 0.8 : 1), name: p.name, gone, direct: isDirect(p.id) });
+        const scale = (big ? 0.6 : 1) * (narrow ? 0.85 : 1);
+        dots.push({ id: p.id, ll, cls: "dot " + cls + (gone ? " gone" : "") + (pos.inferred ? " inferred" : ""), r: (isDirect(p.id) ? 5.5 : 4) * (gone ? 0.75 : 1) * scale, name: p.name, gone, direct: isDirect(p.id) });
       }
     }
     // Generational descent along the direct line: parent's place -> child's birthplace.
@@ -264,12 +287,14 @@
           if (!pb || pb.lat == null || same(pb, b)) continue;
           const prog = (y - b.year + 1) / 1;
           if (prog <= 0) continue;
-          const op = prog >= 1 && sel !== p.id && sel !== pid ? goldFade(y - b.year) : 1;
+          routeCount++;
+          const op = prog >= 1 && sel !== p.id && sel !== pid ? routeFade(y - b.year, "descent", density, focusDim) : 1;
           segs.push({ key: "d:" + pid + ">" + p.id, full: prog >= 1, op, d: prog >= 1 ? fullArc("d:" + pid + ">" + p.id + ":" + pb.lat + "," + b.lat, pb, b) : arc(pb, b, prog), cls: "seg descent", glow: sel === p.id || sel === pid ? "descent" : null });
         }
       }
     }
 
+    S.routeCount = routeCount;
     const merged = new Map();
     const moving = [];
     for (const sg of segs) {
@@ -335,8 +360,8 @@
     gComp.selectAll("circle").data(comp, (d) => d.label).join("circle").attr("class", "comp")
       .attr("cx", (d) => projection([d.lon, d.lat])[0]).attr("cy", (d) => projection([d.lon, d.lat])[1])
       .attr("r", (d) => (6 + Math.sqrt(d.pct) * 4.2) / k)
-      .attr("opacity", y < S.scale.recMin ? 0.35 : 0.9);
-    const compLbl = comp.filter((d) => d.pct >= 3).map((d) => ({ key: "c:" + d.label, ll: [d.lon, d.lat], text: d.label + " " + Math.round(d.pct) + "%", cls: "comp-label", dy: (6 + Math.sqrt(d.pct) * 4.2 + 12) / k }));
+      .attr("opacity", y < S.scale.recMin ? 0.3 : 0.6);
+    const compLbl = comp.filter((d) => d.pct >= (narrow ? 15 : 3)).map((d) => ({ key: "c:" + d.label, ll: [d.lon, d.lat], text: d.label + " " + Math.round(d.pct) + "%", cls: "comp-label", dy: (6 + Math.sqrt(d.pct) * 4.2 + 12) / k }));
 
     // Spread overlapping markers in a small spiral.
     const buckets = new Map();
@@ -367,23 +392,28 @@
     const selD = dots.find((d) => d.id === sel);
     if (selD) labels.push({ key: selD.id, x: selD.x, y: selD.y, text: selD.name, cls: "lbl" });
     for (const d of dots) {
-      if (d.id !== sel && d.direct && !d.gone && liveDirect.length <= 14) labels.push({ key: d.id, x: d.x, y: d.y, text: d.name, cls: "lbl" });
+      if (d.id !== sel && d.direct && !d.gone && liveDirect.length <= (narrow ? 4 : 14)) labels.push({ key: d.id, x: d.x, y: d.y, text: d.name, cls: "lbl" });
     }
     for (const h of heads) { const p = projection(h.ll); labels.push({ key: h.id, x: p[0], y: p[1], text: h.text, cls: "lbl deep" }); }
-    for (const e of wev) { const p = projection([e.lon, e.lat]); labels.push({ key: "w:" + e.id, x: p[0] + 6 / k, y: p[1] + 18 / k, text: e.title, cls: "lbl world" }); }
+    for (const e of wev) { if (narrow && !e.touches.length) continue; const p = projection([e.lon, e.lat]); labels.push({ key: "w:" + e.id, x: p[0] + 6 / k, y: p[1] + 18 / k, text: e.title, cls: "lbl world" }); }
     for (const c of compLbl) { const p = projection(c.ll); labels.push({ key: c.key, x: p[0], y: p[1] + c.dy - 12 / k, text: c.text, cls: c.cls, center: true }); }
     // Greedy placement in screen space: earlier labels win, overlapping ones are dropped.
     const placed = [];
+    // Labels that would run off the map's right edge flip to the left of their marker.
+    const tr = d3.zoomTransform(svg.node());
     const shown = labels.filter((l) => {
       const w = l.text.length * 6.6 + 6, h = 15;
-      const x = l.center ? l.x * k - w / 2 : l.x * k + 9, y = l.y * k - 11;
+      if (!l.center && tr.x + l.x * k + 9 + w > W - 6) l.flip = true;
+      const x = l.center ? l.x * k - w / 2 : l.flip ? l.x * k - 9 - w : l.x * k + 9, y = l.y * k - 11;
+      const sx = tr.x + x; // screen position: a label that still won't fit is left out
+      if (sx < 4 || sx + w > W - 4) return false;
       if (placed.some((b) => x < b.x + b.w && x + w > b.x && y < b.y + b.h && y + h > b.y)) return false;
       placed.push({ x, y, w, h });
       return true;
     });
     gLbl.selectAll("text").data(shown, (d) => d.key).join("text").attr("class", (d) => d.cls)
-      .attr("x", (d) => d.x + (d.center ? 0 : 9 / k)).attr("y", (d) => d.y + 4 / k)
-      .attr("text-anchor", (d) => (d.center ? "middle" : "start"))
+      .attr("x", (d) => d.x + (d.center ? 0 : (d.flip ? -9 : 9) / k)).attr("y", (d) => d.y + 4 / k)
+      .attr("text-anchor", (d) => (d.center ? "middle" : d.flip ? "end" : "start"))
       .style("font-size", (d) => (d.cls === "comp-label" ? 11 : 12) / k + "px").style("stroke-width", 3.5 / k + "px").text((d) => d.text);
   }
 
@@ -410,7 +440,7 @@
     $("capWorld").innerHTML = act.length ? `<span class="ttl">Meanwhile in the world</span>` + act.map((e) => {
       const who = e.touches.filter((id) => S.byId[id] && (S.filter !== "direct" || isDirect(id))).map((id) => S.byId[id].name);
       const tch = who.length ? `<span class="tch">Your family nearby: ${esc(who.slice(0, 3).join(", "))}${who.length > 3 ? " and " + (who.length - 3) + " more" : ""}</span>` : "";
-      return `<div><span class="wy">${esc(spanText(e))}</span> <b>${esc(e.title)}</b>. ${esc(e.text)}${tch}</div>`;
+      return `<div><span class="wy">${esc(spanText(e))}</span> <b>${esc(e.title)}</b><span class="wtext">. ${esc(e.text)}</span>${tch}</div>`;
     }).join("") : "";
   }
 
@@ -855,10 +885,10 @@
       <p>${body}</p>${hist ? `<p class="st-hist">${hist}</p>` : ""}
       <div class="st-bar" aria-hidden="true"><i style="width:${Math.round(((i + 1) / n) * 100)}%"></i></div>
       <div class="st-ctl">
-        <button class="btn" type="button" data-st="prev" ${i === 0 ? "disabled" : ""}>◀ Back</button>
-        <button class="btn" type="button" data-st="pause">${ST.paused ? "▶ Resume" : "❚❚ Pause"}</button>
-        <button class="btn" type="button" data-st="next" ${i >= n - 1 ? "disabled" : ""}>Next ▶</button>
-        <button class="btn ghost" type="button" data-st="end">End story</button>
+        <button class="btn" type="button" data-st="prev" aria-label="Back" ${i === 0 ? "disabled" : ""}>◀<span class="st-t"> Back</span></button>
+        <button class="btn" type="button" data-st="pause" aria-label="${ST.paused ? "Resume" : "Pause"}">${ST.paused ? "▶<span class=\"st-t\"> Resume</span>" : "❚❚<span class=\"st-t\"> Pause</span>"}</button>
+        <button class="btn" type="button" data-st="next" aria-label="Next" ${i >= n - 1 ? "disabled" : ""}><span class="st-t">Next </span>▶</button>
+        <button class="btn ghost" type="button" data-st="end" aria-label="End story">✕<span class="st-t"> End story</span></button>
       </div>`;
     el.hidden = false;
   }
@@ -923,7 +953,7 @@
   function storyPause(on) {
     ST.paused = on;
     const b = $("story").querySelector('[data-st="pause"]');
-    if (b) b.textContent = on ? "▶ Resume" : "❚❚ Pause";
+    if (b) { b.innerHTML = on ? '▶<span class="st-t"> Resume</span>' : '❚❚<span class="st-t"> Pause</span>'; b.setAttribute("aria-label", on ? "Resume" : "Pause"); }
   }
 
   // ---------------------------------------------------------------- wiring
@@ -933,7 +963,7 @@
   $("next").onclick = () => { endStory(); step(1); };
   $("btnStory").onclick = () => (ST.on ? endStory() : startStory());
   $("story").addEventListener("click", (e) => {
-    const a = e.target.dataset && e.target.dataset.st;
+    const btn = e.target.closest("[data-st]"); const a = btn && !btn.disabled && btn.dataset.st;
     if (a === "pause") storyPause(!ST.paused);
     else if (a === "next") storyJump(1);
     else if (a === "prev") storyJump(-1);
@@ -956,6 +986,15 @@
     if (row.dataset.deep) { play(false); setT(0); return; }
     play(false);
     select(row.dataset.id, true);
+    // On a phone the list sits below the map: bring the map back so the routes can be seen.
+    if (W < 600 || window.innerWidth <= 860) {
+      const top = document.querySelector(".mapwrap").getBoundingClientRect().top;
+      if (top < 0) window.scrollTo({ top: window.scrollY + top - 8, behavior: reduceMotion ? "auto" : "smooth" });
+      // A small screen shows the whole world too small to follow one person: zoom to their places.
+      const p = S.byId[row.dataset.id];
+      const pts = p ? p.events.filter((e) => e.lat != null) : [];
+      if (pts.length) fitTo(pts, !reduceMotion);
+    }
   });
   $("detail").addEventListener("click", (e) => {
     const act = e.target.dataset && e.target.dataset.act;
@@ -1095,6 +1134,8 @@
   }
 
   // ---------------------------------------------------------------- boot
+  // On phones the legend starts folded so it doesn't cover the map.
+  try { if (matchMedia("(max-width: 860px)").matches) $("legend").open = false; } catch (e) { /* old browsers */ }
   layout();
   const saved = loadLocal();
   const shared = parseHash(location.hash);

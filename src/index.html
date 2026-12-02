@@ -33,13 +33,14 @@
       <button class="btn" id="zoomOut" type="button" aria-label="Zoom out">−</button>
       <button class="btn" id="zoomFit" type="button" aria-label="Fit everyone on the map">Fit</button>
     </div>
-    <div class="legend" id="legend">
+    <details class="legend" id="legend" open>
+      <summary>Layers</summary>
       <label><input type="checkbox" id="lyDirect" checked> <span class="sw direct"></span> Direct ancestors</label>
       <label><input type="checkbox" id="lyKin" checked> <span class="sw kin"></span> Other relatives</label>
       <label><input type="checkbox" id="lyDeep" checked> <span class="sw deep"></span> DNA lineages</label>
       <label><input type="checkbox" id="lyWorld" checked> <span class="sw world"></span> World events</label>
       <label><input type="checkbox" id="lyGone" checked> Show where the departed rest</label>
-    </div>
+    </details>
     <div class="notice" id="notice"></div>
     <section class="story" id="story" aria-live="polite" aria-label="Story mode" hidden></section>
   </section>
