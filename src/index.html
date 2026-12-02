@@ -16,6 +16,7 @@
     <button class="btn primary" id="btnImport" type="button">Import tree or DNA</button>
     <button class="btn" id="btnAdd" type="button">Add person</button>
     <button class="btn" id="btnExport" type="button">Export</button>
+    <button class="btn" id="btnShare" type="button">Share</button>
   </nav>
 </header>
 
@@ -143,6 +144,22 @@
       <button class="btn ghost" value="cancel" type="submit">Close</button>
       <button class="btn" type="button" id="btnDownload">Download .json</button>
       <button class="btn primary" type="button" id="btnCopy">Copy JSON</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgShare">
+  <form class="dlg" method="dialog">
+    <h2>Share this view</h2>
+    <p class="muted" id="shareWhat"></p>
+    <label class="field" for="shareLink">Link
+      <input id="shareLink" class="mono" readonly>
+    </label>
+    <p class="muted" id="shareNote"></p>
+    <div class="foot">
+      <button class="btn ghost" value="cancel" type="submit">Close</button>
+      <button class="btn" type="button" id="btnNativeShare" hidden>Share…</button>
+      <button class="btn primary" type="button" id="btnCopyLink">Copy link</button>
     </div>
   </form>
 </dialog>

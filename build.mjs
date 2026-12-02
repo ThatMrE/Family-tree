@@ -23,7 +23,7 @@ function page({ presets, inlineLibs, standalone }) {
     .replace("/*@CSS@*/", () => css)
     .replace("<!--@LIBS@-->", () => vendor)
     .replace("/*@WORLD@*/", () => "window.LM_WORLD = " + world + ";")
-    .replace("/*@PRESETS@*/", () => "window.LM_PRESETS = " + safe(JSON.stringify(presets)) + ";" + (standalone ? "" : "\nwindow.LM_EMBEDDED = true;"))
+    .replace("/*@PRESETS@*/", () => "window.LM_PRESETS = " + safe(JSON.stringify(presets)) + ";" + (standalone ? "" : "\nwindow.LM_EMBEDDED = true;") + (!standalone && process.env.LM_SHARE_BASE ? "\nwindow.LM_SHARE_BASE = " + JSON.stringify(process.env.LM_SHARE_BASE) + ";" : ""))
     .replace("<!--@APP@-->", () => `<script>${safe(libs)}</script>\n<script>${safe(read("./src/app.js"))}</script>`);
   if (standalone) {
     html = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n` +

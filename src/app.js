@@ -393,8 +393,10 @@
     const e = it.event, p = it.person;
     const verbs = { birth: "is born", death: "dies", burial: "is buried", emigration: "emigrates from", immigration: "arrives in", residence: "lives in", military: "serves at", marriage: "marries in", education: "studies in", census: "is recorded in", naturalization: "is naturalized in" };
     const v = verbs[e.type] || e.type;
+    let vv = v;
+    if (/ in$/.test(vv) && /\b(island|garden|harbou?r)\b/i.test(e.place.split(",")[0])) vv = vv.replace(/ in$/, " at");
     const where = e.place ? (e.type === "birth" || e.type === "death" || e.type === "burial" ? " in " : " ") + esc(e.place) : "";
-    return `<b>${esc(p.name)}</b> ${esc(v)}${where}${e.note ? ` · <span>${esc(e.note)}</span>` : ""}`;
+    return `<b>${esc(p.name)}</b> ${esc(vv)}${where}${e.note ? ` · <span>${esc(e.note)}</span>` : ""}`;
   }
 
   function renderCaption() {
@@ -971,6 +973,16 @@
   $("btnImport").onclick = () => { $(S.key === "custom" ? "modeMerge" : "modeReplace").checked = true; $("dlgImport").showModal(); };
   $("btnAdd").onclick = () => openEdit(null);
   $("btnExport").onclick = openExport;
+  $("btnShare").onclick = openShare;
+  $("btnCopyLink").onclick = () => {
+    const el = $("shareLink");
+    const fallback = () => { el.focus(); el.select(); toast("Press Ctrl+C or ⌘C to copy the selected link."); };
+    try { navigator.clipboard.writeText(el.value).then(() => toast("Link copied"), fallback); } catch (e) { fallback(); }
+  };
+  $("btnNativeShare").onclick = () => {
+    navigator.share({ title: "Lineage Map", text: $("shareWhat").textContent, url: $("shareLink").value }).catch(() => {});
+  };
+  window.addEventListener("hashchange", () => applyHash(location.hash));
   $("file").addEventListener("change", (e) => { if (e.target.files.length) handleFiles([...e.target.files]); e.target.value = ""; });
   const drop = $("drop");
   for (const ev of ["dragenter", "dragover"]) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); });
@@ -1022,12 +1034,78 @@
   let rT = 0;
   window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { layout(); fitTo(allPoints(), false); renderTicks(); renderMap(); }, 150); });
 
+  // ---------------------------------------------------------------- share links
+  // A view is encoded in the hash as letters, digits and hyphens only (some
+  // embedding viewers pass nothing else): in-<preset>-at-<year>[-<person>].
+  // BCE years are written n40000. Imported trees never leave the browser, so
+  // their links carry the year and person but open on the demo family.
+  const tokenFor = (p) => (/^[A-Za-z0-9-]+$/.test(p.id) ? p.id : "x" + S.tree.people.indexOf(p));
+  function personFromToken(tok) {
+    if (!tok) return null;
+    const direct = S.tree.people.find((p) => p.id === tok);
+    if (direct) return direct;
+    const m = tok.match(/^x(\d+)$/);
+    return m ? S.tree.people[+m[1]] || null : null;
+  }
+  function viewHash() {
+    const y = Math.floor(S.y + 1e-6);
+    let h = "at-" + (y < 0 ? "n" + -y : y);
+    const p = S.selected && S.byId[S.selected];
+    if (p) h += "-" + tokenFor(p);
+    return S.key !== "custom" ? "in-" + S.key + "-" + h : h;
+  }
+  function parseHash(h) {
+    const m = String(h || "").replace(/^#/, "").match(/^(?:in-([A-Za-z0-9]+)-)?at-(n?)(\d{1,7})(?:-([A-Za-z0-9-]+))?$/);
+    return m ? { preset: m[1] || null, year: (m[2] ? -1 : 1) * +m[3], person: m[4] || null } : null;
+  }
+  function applyHash(h) {
+    const v = parseHash(h);
+    if (!v) return false;
+    if (v.preset && v.preset !== S.key) {
+      const pr = PRESETS.find((x) => x.key === v.preset);
+      if (pr) loadTree(JSON.parse(JSON.stringify(pr.data)), pr.label, pr.key);
+    }
+    endStory(); play(false);
+    const p = personFromToken(v.person);
+    S.selected = p ? p.id : null;
+    setYear(v.year + 0.5);
+    renderDetail(); renderAll();
+    if (p) { const pts = p.events.filter((e) => e.lat != null); if (pts.length) fitTo(pts, true); }
+    return true;
+  }
+  function shareUrl(hash) {
+    // An embedded build (a claude.ai artifact) runs in a frame whose own address
+    // isn't the one people open, so the build passes the real page address in.
+    const base = window.LM_SHARE_BASE || String(location.href).split("#")[0];
+    return /^https?:/.test(base) ? base + "#" + hash : "#" + hash;
+  }
+  function openShare() {
+    const hash = viewHash();
+    try { history.replaceState(null, "", "#" + hash); } catch (e) { try { location.hash = hash; } catch (e2) { /* viewer refuses */ } }
+    const url = shareUrl(hash);
+    const p = S.selected && S.byId[S.selected];
+    $("shareWhat").textContent = `Opens at ${fmtYear(Math.floor(S.y + 1e-6))}${p ? " with " + p.name + " selected" : ""}${S.key !== "custom" ? ", in " + S.label : ""}.`;
+    $("shareNote").textContent = S.key === "custom"
+      ? "Your own tree stays in this browser and is never uploaded, so this link opens on the demo family at the same year. To share your family, use Export and send the file."
+      : /^https?:/.test(url) ? "Anyone with the link sees the same view." : "Copy the page's address after the # changes, or open this map from a web address to get a full link.";
+    $("shareLink").value = url;
+    $("btnNativeShare").hidden = !(navigator.share && /^https?:/.test(url));
+    $("dlgShare").showModal();
+    $("shareLink").select();
+  }
+
   // ---------------------------------------------------------------- boot
   layout();
   const saved = loadLocal();
-  if (saved && saved.tree && saved.tree.people && saved.tree.people.length) loadTree(saved.tree, saved.label, "custom");
+  const shared = parseHash(location.hash);
+  // A shared link to a preset opens that preset, even if this browser has its own tree saved.
+  const sharedPreset = shared && shared.preset && PRESETS.find((x) => x.key === shared.preset);
+  if (sharedPreset) loadTree(JSON.parse(JSON.stringify(sharedPreset.data)), sharedPreset.label, sharedPreset.key);
+  else if (saved && saved.tree && saved.tree.people && saved.tree.people.length) loadTree(saved.tree, saved.label, "custom");
   else if (PRESETS.length) loadTree(JSON.parse(JSON.stringify(PRESETS[0].data)), PRESETS[0].label, PRESETS[0].key);
   else loadTree({ meta: { title: "New tree" }, people: [] }, "New tree", "custom");
 
-  window.LineageMap = { state: S, setYear, loadTree, step, startStory, endStory, story: ST };
+  if (shared) applyHash(location.hash);
+
+  window.LineageMap = { state: S, setYear, loadTree, step, startStory, endStory, story: ST, viewHash, applyHash };
 })();
