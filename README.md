@@ -44,7 +44,7 @@ dad,Your Father,M,,,~1960,"Boston, Massachusetts, USA",,,,
 ```
 npm test        # parser, geocoder, DNA and model tests (node --test)
 npm run build   # writes dist/lineage-map.html
-node build.mjs --site <path>   # demo-only edition for elliotroth.com/research/lineage-map/ (sans-serif, no italics)
+node build.mjs --site <path>   # demo-only edition for elliotroth.com/research/lineage-map/map/ (sans-serif, no italics)
 ```
 
 Source lives in `src/` (`app.js` for the UI, `lib/` for parsing and the model) and is inlined into one HTML file by `build.mjs`. Trees placed in `private/` (gitignored) are built into `private/lineage-map.personal.html` as extra presets, so personal family data never ends up in `dist/` or in git.

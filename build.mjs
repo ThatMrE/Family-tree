@@ -53,8 +53,8 @@ if (siteIdx > 0) {
 .lbl.deep { font-style: normal; }
 a.btn { text-decoration: none; }
 </style>`)
-    .replace('<nav class="actions" aria-label="Tree actions">', '<nav class="actions" aria-label="Tree actions">\n    <a class="btn ghost" href="/research/#lineage-map">← Research</a>');
-  if (!html.includes('href="/research/#lineage-map"') || html.includes("Instrument+Serif")) throw new Error("site edition substitutions failed");
+    .replace('<nav class="actions" aria-label="Tree actions">', '<nav class="actions" aria-label="Tree actions">\n    <a class="btn ghost" href="/research/lineage-map/">← About this map</a>');
+  if (!html.includes('href="/research/lineage-map/"') || html.includes("Instrument+Serif")) throw new Error("site edition substitutions failed");
   writeFileSync(out, html);
   console.log("wrote " + out);
 }
