@@ -422,6 +422,7 @@
     if (it.deep) return `<b>${esc(it.deep.line === "maternal" ? "Maternal" : "Paternal")} line</b> (${esc(it.deep.haplogroup)}) reaches ${esc(it.waypoint.place)}`;
     const e = it.event, p = it.person;
     const verbs = { birth: "is born", death: "dies", burial: "is buried", emigration: "emigrates from", immigration: "arrives in", residence: "lives in", military: "serves at", marriage: "marries in", education: "studies in", census: "is recorded in", naturalization: "is naturalized in",
+      occupation: "works in", christening: "is christened in", baptism: "is baptised in", graduation: "graduates in", arrival: "arrives in", adoption: "is adopted in",
       move: "moves to", flight: "flees to", deportation: "is deported to", internment: "is interned at", release: "is released from", job: "works in", travel: "travels to", document: "receives papers in", departure: "leaves", engagement: "gets engaged in", divorce: "divorces in", name_change: "changes the family name in", religious: "marks a religious milestone in", retirement: "retires in" };
     const v = verbs[e.type] || e.type;
     let vv = v;

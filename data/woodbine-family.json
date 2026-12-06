@@ -1,0 +1,640 @@
+{
+ "meta": {
+  "title": "The Potashnick family of Woodbine",
+  "homePersonId": "fannie_schock",
+  "note": "Built from Stephen A. Diamond, \"What Happened to the Agriculture in the Jewish Agricultural Colony in Woodbine, New Jersey?\" (2023), pages 2 to 4. Fannie Schock's link to Joseph and Anne Schockotovitz is inferred, not confirmed. Only people born before 1926 are included."
+ },
+ "people": [
+  {
+   "id": "david_potashnick",
+   "name": "David Potashnick",
+   "sex": "M",
+   "parents": [],
+   "notes": "Emigrated from Volozhin about 1887 with his wife Sarah and children Ida, Anne and Joseph. Later worked behind the counter of his son Max's butcher shop in Woodbine. Sources: Diamond 2023, p. 3.",
+   "events": [
+    {
+     "type": "residence",
+     "year": 1880,
+     "est": true,
+     "place": "Valozhyn, Belarus",
+     "note": "Home town in the Pale of Settlement (Volozhin); year approximate"
+    },
+    {
+     "type": "immigration",
+     "year": 1887,
+     "est": true,
+     "place": "",
+     "note": "Port of arrival not given. Came to the US about 1887; Diamond 2023, p. 3"
+    },
+    {
+     "type": "occupation",
+     "year": 1897,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Worked in his son Max's kosher butcher shop; Diamond 2023, p. 3"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "sarah_potashnick",
+   "name": "Sarah Potashnick",
+   "sex": "F",
+   "parents": [],
+   "notes": "Prepared the family's kosher food for the voyage, which travelled with her son Max, who missed the ship. Sources: Diamond 2023, p. 3.",
+   "events": [
+    {
+     "type": "residence",
+     "year": 1880,
+     "est": true,
+     "place": "Valozhyn, Belarus",
+     "note": "Volozhin; year approximate"
+    },
+    {
+     "type": "immigration",
+     "year": 1887,
+     "est": true,
+     "place": "",
+     "note": "Port of arrival not given. Came to the US about 1887; Diamond 2023, p. 3"
+    },
+    {
+     "type": "residence",
+     "year": 1891,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "The family settled in the Woodbine colony; Diamond 2023, p. 3"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "ida_potashnick",
+   "name": "Ida Dimenstein (née Potashnick)",
+   "sex": "F",
+   "parents": [
+    "david_potashnick",
+    "sarah_potashnick"
+   ],
+   "notes": "Worked two years as a servant in Minsk to pay for a get (religious divorce) from her first husband, while her parents raised her infant daughter Annie in Volozhin. Married Solomon Dimenstein about 1890; six sons born 1892 to 1903. Sources: Diamond 2023, p. 2, Diamond 2023, p. 3.",
+   "events": [
+    {
+     "type": "residence",
+     "year": 1884,
+     "est": true,
+     "place": "Valozhyn, Belarus",
+     "note": "Volozhin"
+    },
+    {
+     "type": "occupation",
+     "year": 1885,
+     "est": true,
+     "place": "Minsk, Belarus",
+     "note": "Servant in Minsk for two years; Diamond 2023, p. 3"
+    },
+    {
+     "type": "immigration",
+     "year": 1887,
+     "est": true,
+     "place": "",
+     "note": "Port of arrival not given. Came to the US about 1887 with her daughter Annie; Diamond 2023, p. 3"
+    },
+    {
+     "type": "marriage",
+     "year": 1890,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Married Solomon Dimenstein; Diamond 2023, p. 3"
+    },
+    {
+     "type": "residence",
+     "year": 1906,
+     "est": true,
+     "place": "Cleveland, Ohio, USA",
+     "note": "The Dimensteins followed the Schockotovitz family to Cleveland later in 1906; Diamond 2023, p. 4"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "solomon_dimenstein",
+   "name": "Solomon Dimenstein",
+   "sex": "M",
+   "parents": [],
+   "notes": "Came to the US about 1885 from the Vilnius area with his young son Hymie, after divorcing his first wife. The family name later became Diamond. Sources: Diamond 2023, p. 3.",
+   "events": [
+    {
+     "type": "residence",
+     "year": 1880,
+     "est": true,
+     "place": "Vilnius, Lithuania",
+     "note": "The area of Vilnius; year approximate"
+    },
+    {
+     "type": "immigration",
+     "year": 1885,
+     "est": true,
+     "place": "",
+     "note": "Port of arrival not given. Came to the US about 1885; Diamond 2023, p. 3"
+    },
+    {
+     "type": "marriage",
+     "year": 1890,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Married Ida Potashnick; Diamond 2023, p. 3"
+    },
+    {
+     "type": "residence",
+     "year": 1906,
+     "est": true,
+     "place": "Cleveland, Ohio, USA",
+     "note": "Moved to Cleveland in 1906; Diamond 2023, p. 4"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "hymie_dimenstein",
+   "name": "Hymie Diamond (Dimenstein)",
+   "sex": "M",
+   "parents": [
+    "solomon_dimenstein"
+   ],
+   "notes": "Solomon's son from his first marriage. Married Esther Goldberg of Woodbine; they moved to nearby Sea Isle City and opened Diamonds, a grocery and liquor store. Sources: Diamond 2023, p. 3.",
+   "events": [
+    {
+     "type": "immigration",
+     "year": 1885,
+     "est": true,
+     "place": "",
+     "note": "Port of arrival not given. Came with his father about 1885; Diamond 2023, p. 3"
+    },
+    {
+     "type": "residence",
+     "year": 1891,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Diamond 2023, p. 3"
+    },
+    {
+     "type": "occupation",
+     "year": 1915,
+     "est": true,
+     "place": "Sea Isle City, New Jersey, USA",
+     "note": "Opened Diamonds, a grocery and liquor store (year not given); Diamond 2023, p. 3"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "esther_goldberg",
+   "name": "Esther Diamond (née Goldberg)",
+   "sex": "F",
+   "parents": [],
+   "notes": "From a Woodbine family; married Hymie Dimenstein. Sources: Diamond 2023, p. 3.",
+   "events": [
+    {
+     "type": "residence",
+     "year": 1900,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Diamond 2023, p. 3"
+    },
+    {
+     "type": "residence",
+     "year": 1915,
+     "est": true,
+     "place": "Sea Isle City, New Jersey, USA",
+     "note": "Diamond 2023, p. 3"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "sidney_diamond",
+   "name": "Sidney Diamond",
+   "sex": "M",
+   "parents": [
+    "solomon_dimenstein",
+    "ida_potashnick"
+   ],
+   "notes": "The next-to-youngest of Solomon and Ida's six sons. Sources: Diamond 2023, p. 2, Diamond 2023, p. 3.",
+   "events": [
+    {
+     "type": "birth",
+     "year": 1901,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Born in Woodbine in 1901; Diamond 2023, p. 2"
+    },
+    {
+     "type": "residence",
+     "year": 1906,
+     "est": true,
+     "place": "Cleveland, Ohio, USA",
+     "note": "Family moved to Cleveland in 1906; Diamond 2023, p. 4"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "annie_rubenstone",
+   "name": "Annie Rubenstone",
+   "sex": "F",
+   "parents": [
+    "ida_potashnick"
+   ],
+   "notes": "Ida's daughter from her first marriage, raised by her grandparents in Volozhin as an infant. Married Jacob (Jack) Rubenstone; three daughters and a son. Sources: Diamond 2023, p. 3.",
+   "events": [
+    {
+     "type": "residence",
+     "year": 1885,
+     "est": true,
+     "place": "Valozhyn, Belarus",
+     "note": "Raised by her grandparents in Volozhin"
+    },
+    {
+     "type": "immigration",
+     "year": 1887,
+     "est": true,
+     "place": "",
+     "note": "Port of arrival not given. Came with her mother as a toddler about 1887; Diamond 2023, p. 3"
+    },
+    {
+     "type": "residence",
+     "year": 1891,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Diamond 2023, p. 3"
+    },
+    {
+     "type": "residence",
+     "year": 1915,
+     "est": true,
+     "place": "Elkton, Maryland, USA",
+     "note": "Jack ran a furniture store in Elkton (years not given); Diamond 2023, p. 3"
+    },
+    {
+     "type": "residence",
+     "year": 1930,
+     "est": true,
+     "place": "Philadelphia, Pennsylvania, USA",
+     "note": "Moved to Philadelphia (year not given); Diamond 2023, p. 4"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "jacob_rubenstone",
+   "name": "Jacob \"Jack\" Rubenstone",
+   "sex": "M",
+   "parents": [],
+   "notes": "From Woodbine. Owned and ran a furniture store in Elkton, Maryland. Sources: Diamond 2023, p. 3.",
+   "events": [
+    {
+     "type": "residence",
+     "year": 1900,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Diamond 2023, p. 3"
+    },
+    {
+     "type": "occupation",
+     "year": 1915,
+     "est": true,
+     "place": "Elkton, Maryland, USA",
+     "note": "Furniture store; Diamond 2023, p. 3"
+    },
+    {
+     "type": "residence",
+     "year": 1930,
+     "est": true,
+     "place": "Philadelphia, Pennsylvania, USA",
+     "note": "Diamond 2023, p. 4"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "anne_potashnick",
+   "name": "Anne Schockotovitz (née Potashnick)",
+   "sex": "F",
+   "parents": [
+    "david_potashnick",
+    "sarah_potashnick"
+   ],
+   "notes": "Ida's younger sister. Married Joseph Schockotovitz in 1893; five children. The family (later Schock) left Woodbine for Cleveland in 1906. Sources: Diamond 2023, p. 3, Diamond 2023, p. 4.",
+   "events": [
+    {
+     "type": "residence",
+     "year": 1880,
+     "est": true,
+     "place": "Valozhyn, Belarus",
+     "note": "Volozhin"
+    },
+    {
+     "type": "immigration",
+     "year": 1887,
+     "est": true,
+     "place": "",
+     "note": "Port of arrival not given. Came with her parents about 1887; Diamond 2023, p. 3"
+    },
+    {
+     "type": "marriage",
+     "year": 1893,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Married Joseph Schockotovitz in 1893; Diamond 2023, p. 4"
+    },
+    {
+     "type": "residence",
+     "year": 1906,
+     "place": "Cleveland, Ohio, USA",
+     "note": "Left Woodbine for Cleveland in 1906; Diamond 2023, p. 4"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "joseph_schockotovitz",
+   "name": "Joseph Schockotovitz (Schock)",
+   "sex": "M",
+   "parents": [],
+   "notes": "An early Woodbine settler. Opened a hardware store in Cleveland, where several Dimenstein sons later worked for \"Uncle Joe\". Sources: Diamond 2023, p. 4.",
+   "events": [
+    {
+     "type": "marriage",
+     "year": 1893,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Married Anne Potashnick; Diamond 2023, p. 4"
+    },
+    {
+     "type": "residence",
+     "year": 1906,
+     "place": "Cleveland, Ohio, USA",
+     "note": "Moved the family to Cleveland in 1906; Diamond 2023, p. 4"
+    },
+    {
+     "type": "occupation",
+     "year": 1907,
+     "est": true,
+     "place": "Cleveland, Ohio, USA",
+     "note": "Hardware store; Diamond 2023, p. 4"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "fannie_schock",
+   "name": "Fannie Gray (née Schock)",
+   "sex": "F",
+   "parents": [
+    "joseph_schockotovitz",
+    "anne_potashnick"
+   ],
+   "notes": "Born Fannie Schock in Woodbine; later married Morris Gray of Cleveland (Eric Roth's album, photos 66, 88). UNCONFIRMED LINK: the album does not name her parents. She is placed here as a child of Joseph and Anne Schockotovitz because the paper says that family shortened its name to Schock, had five children in Woodbine and moved to Cleveland in 1906. Her birth year is estimated from those dates.",
+   "events": [
+    {
+     "type": "birth",
+     "year": 1900,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Born in Woodbine (album photos 66, 88); year estimated, between 1893 and 1906"
+    },
+    {
+     "type": "residence",
+     "year": 1906,
+     "est": true,
+     "place": "Cleveland, Ohio, USA",
+     "note": "Inferred: moved with the Schock family to Cleveland in 1906; later married Morris Gray of Cleveland"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "joseph_potashnick",
+   "name": "Joseph Potashnick",
+   "sex": "M",
+   "parents": [
+    "david_potashnick",
+    "sarah_potashnick"
+   ],
+   "notes": "Ida's youngest sibling. A volunteer fireman, he died in a fire in Woodbine about five years after his 1905 marriage; his younger daughter died months later as an indirect result of the fire. Sources: Diamond 2023, p. 4.",
+   "events": [
+    {
+     "type": "immigration",
+     "year": 1887,
+     "est": true,
+     "place": "",
+     "note": "Port of arrival not given. Came with his parents about 1887; Diamond 2023, p. 3"
+    },
+    {
+     "type": "marriage",
+     "year": 1905,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Married Gussie Berman in Woodbine; Diamond 2023, p. 4"
+    },
+    {
+     "type": "death",
+     "year": 1910,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Died in a fire in Woodbine, about five years after his marriage; Diamond 2023, p. 4"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    },
+    {
+     "label": "Geni profile: Joe Potashnick (1879 - 1910)",
+     "url": "https://www.geni.com/people/Joe-Potashnick/6000000018705460172",
+     "note": "A user-built tree, a lead rather than proof; agrees with a death about 1910"
+    }
+   ]
+  },
+  {
+   "id": "gussie_berman",
+   "name": "Gussie Yolen (née Berman)",
+   "sex": "F",
+   "parents": [],
+   "notes": "Born in Volozhin, the Potashnicks' home town. After Joseph's death she moved with her older daughter to New Haven, Connecticut, married Louis Yolen and started a second family. Sources: Diamond 2023, p. 4.",
+   "events": [
+    {
+     "type": "birth",
+     "year": 1885,
+     "est": true,
+     "place": "Valozhyn, Belarus",
+     "note": "Born in Volozhin (year not given); Diamond 2023, p. 4"
+    },
+    {
+     "type": "marriage",
+     "year": 1905,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Married Joseph Potashnick; Diamond 2023, p. 4"
+    },
+    {
+     "type": "residence",
+     "year": 1911,
+     "est": true,
+     "place": "New Haven, Connecticut, USA",
+     "note": "Diamond 2023, p. 4"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "max_potashnick",
+   "name": "Max Potashnick",
+   "sex": "M",
+   "parents": [
+    "david_potashnick",
+    "sarah_potashnick"
+   ],
+   "notes": "Left Russia by a roundabout route to avoid the draft, missing the family's ship (and carrying its kosher food). Reached Woodbine about 1891. Married Sarah Botwinick in 1897; eleven children, including two sets of twins. Ran a kosher slaughterhouse and butcher shop in Woodbine for many years. Sources: Diamond 2023, p. 3, Diamond 2023, p. 4.",
+   "events": [
+    {
+     "type": "residence",
+     "year": 1885,
+     "est": true,
+     "place": "Valozhyn, Belarus",
+     "note": "Volozhin"
+    },
+    {
+     "type": "immigration",
+     "year": 1891,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Reached Woodbine about 1891; Diamond 2023, p. 3"
+    },
+    {
+     "type": "marriage",
+     "year": 1897,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Married Sarah Botwinick; Diamond 2023, p. 4"
+    },
+    {
+     "type": "occupation",
+     "year": 1900,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Kosher slaughterhouse and butcher shop; Diamond 2023, p. 4"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "sarah_botwinick",
+   "name": "Sarah Potashnick (née Botwinick)",
+   "sex": "F",
+   "parents": [],
+   "notes": "From a Woodbine family. As Max's widow she lived in Woodbine with a daughter and grandson until about 1960. Sources: Diamond 2023, p. 4.",
+   "events": [
+    {
+     "type": "marriage",
+     "year": 1897,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Married Max Potashnick; Diamond 2023, p. 4"
+    },
+    {
+     "type": "residence",
+     "year": 1960,
+     "est": true,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "Lived in Woodbine until about 1960; Diamond 2023, p. 4"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    }
+   ]
+  }
+ ]
+}

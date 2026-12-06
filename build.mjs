@@ -35,7 +35,10 @@ function page({ presets, inlineLibs, standalone }) {
 const demoPreset = { key: "demo", label: demo.meta.title, data: demo };
 // A real, privacy-filtered example: Eric Roth's album, with everyone who may be living left out.
 const roth = existsSync(new URL("./data/roth-family.json", import.meta.url)) ? JSON.parse(read("./data/roth-family.json")) : null;
-const examples = roth ? [demoPreset, { key: "roth", label: roth.meta.title, data: roth }] : [demoPreset];
+const woodbine = existsSync(new URL("./data/woodbine-family.json", import.meta.url)) ? JSON.parse(read("./data/woodbine-family.json")) : null;
+const examples = [demoPreset]
+  .concat(roth ? [{ key: "roth", label: roth.meta.title, data: roth }] : [])
+  .concat(woodbine ? [{ key: "woodbine", label: woodbine.meta.title, data: woodbine }] : []);
 mkdirSync(new URL("./dist/", import.meta.url), { recursive: true });
 writeFileSync(new URL("./dist/lineage-map.html", import.meta.url), page({ presets: examples, inlineLibs: true, standalone: true }));
 console.log("wrote dist/lineage-map.html");

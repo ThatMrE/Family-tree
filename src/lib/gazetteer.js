@@ -179,6 +179,11 @@
     "le chambon-sur-lignon": [45.06, 4.30, C], "le puy-en-velay": [45.04, 3.88, C], "lyon": [45.76, 4.84, C], "vichy": [46.13, 3.43, C],
     "suresnes": [48.87, 2.23, C], "annecy": [45.90, 6.13, C], "lausanne": [46.52, 6.63, C], "lisbon, portugal": [38.72, -9.14, C],
 
+    // ---- Jewish emigration from the northern Pale, and the South Jersey colonies
+    "valozhyn": [54.09, 26.53, C], "volozhin": [54.09, 26.53, C], "wolozyn": [54.09, 26.53, C],
+    "woodbine": [39.24, -74.81, C], "woodbine, new jersey": [39.24, -74.81, C], "vineland": [39.49, -75.03, C], "alliance colony": [39.53, -75.13, C],
+    "sea isle city": [39.15, -74.69, C], "cape may": [38.94, -74.91, C], "atlantic city": [39.36, -74.42, C], "elkton": [39.61, -75.83, C],
+
     // ---- WWII & military sites that show up in service records
     "guadalcanal": [-9.6, 160.15, R], "guadalcanal, solomon islands": [-9.6, 160.15, R], "honiara": [-9.43, 159.95, C],
     "solomon islands": [-9.4, 160.0, N], "tulagi": [-9.1, 160.15, C], "bougainville": [-6.2, 155.4, R], "tarawa": [1.42, 173.0, R],

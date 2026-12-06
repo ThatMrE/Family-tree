@@ -53,6 +53,8 @@ Source lives in `src/` (`app.js` for the UI, `lib/` for parsing and the model) a
 
 `data/demo-family.json` is an invented family used as the example; none of its people are real.
 
+`data/woodbine-family.json` is a second real example, from the other side of the same family: the Potashnick, Schockotovitz (Schock) and Dimenstein (Diamond) families who came from Volozhin and Vilnius to the Jewish agricultural colony at Woodbine, New Jersey, from Stephen A. Diamond's 2023 paper (pages 2 to 4, linked from every person). Only people born before 1926 are included. Fannie Schock's place as a daughter of Joseph and Anne Schockotovitz is inferred, not confirmed, and says so.
+
 `data/roth-family.json` is a real example: the Roth family, built from a transcription of Eric Roth's family album (121 photos). Every person and event cites its album photo numbers, and conflicting records are kept as notes rather than merged. Everyone who may be living (no death record and born in the last 100 years, or no way to tell) is left out, together with any event that involves them, any sentence that names them, home addresses from 1950 on, health details and ID numbers. Places without coordinates in the album use the town's coordinates where the album gives them, otherwise the built-in atlas, and each is marked with how precise it is.
 
 Map data: [world-atlas](https://github.com/topojson/world-atlas) (Natural Earth, public domain). Libraries: d3 and topojson-client (ISC).
