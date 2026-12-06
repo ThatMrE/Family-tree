@@ -2,7 +2,7 @@
  "meta": {
   "title": "The Potashnick family of Woodbine",
   "homePersonId": "fannie_schock",
-  "note": "Built from Stephen A. Diamond, \"What Happened to the Agriculture in the Jewish Agricultural Colony in Woodbine, New Jersey?\" (2023), pages 2 to 4. Fannie Schock's link to Joseph and Anne Schockotovitz is inferred, not confirmed. Only people born before 1926 are included."
+  "note": "Built from Stephen A. Diamond, \"What Happened to the Agriculture in the Jewish Agricultural Colony in Woodbine, New Jersey?\" (2023), pages 2 to 4. Fannie Schock's link to Joseph and Anne Schockotovitz is probable, not confirmed. Only people born before 1926 are included."
  },
  "people": [
   {
@@ -402,7 +402,7 @@
      "type": "residence",
      "year": 1906,
      "place": "Cleveland, Ohio, USA",
-     "note": "Left Woodbine for Cleveland in 1906; Diamond 2023, p. 4"
+     "note": "Left Woodbine for Cleveland in 1906; Diamond 2023, p. 4. A FamilySearch tree places the family in Woodbine in the 1910 census, so the year is in doubt"
     }
    ],
    "links": [
@@ -410,6 +410,11 @@
      "label": "Diamond (2023), the Woodbine paper",
      "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
      "note": "Family history on pages 2 to 4"
+    },
+    {
+     "label": "familysearch.org",
+     "url": "https://ancestors.familysearch.org/en/LVGG-7K2/fannie-schoehtowitz-1900-1987",
+     "note": "Probable: a user-built tree for Fannie that cites the 1910 census and names her parents"
     }
    ]
   },
@@ -430,7 +435,7 @@
      "type": "residence",
      "year": 1906,
      "place": "Cleveland, Ohio, USA",
-     "note": "Moved the family to Cleveland in 1906; Diamond 2023, p. 4"
+     "note": "Moved the family to Cleveland in 1906; Diamond 2023, p. 4. A FamilySearch tree places the family in Woodbine in the 1910 census, so the year is in doubt"
     },
     {
      "type": "occupation",
@@ -445,6 +450,11 @@
      "label": "Diamond (2023), the Woodbine paper",
      "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
      "note": "Family history on pages 2 to 4"
+    },
+    {
+     "label": "familysearch.org",
+     "url": "https://ancestors.familysearch.org/en/LVGG-7K2/fannie-schoehtowitz-1900-1987",
+     "note": "Probable: a user-built tree for Fannie that cites the 1910 census and names her parents"
     }
    ]
   },
@@ -456,21 +466,32 @@
     "joseph_schockotovitz",
     "anne_potashnick"
    ],
-   "notes": "Born Fannie Schock in Woodbine; later married Morris Gray of Cleveland (Eric Roth's album, photos 66, 88). UNCONFIRMED LINK: the album does not name her parents. She is placed here as a child of Joseph and Anne Schockotovitz because the paper says that family shortened its name to Schock, had five children in Woodbine and moved to Cleveland in 1906. Her birth year is estimated from those dates.",
+   "notes": "Born Fannie Schocktowitz in Woodbine, 16 Jun 1900; later Schock. Married Morris Gray in Cleveland in 1927 and died 26 May 1987 (Eric Roth's album, photos 66, 88; family research, Dec 2026). PROBABLE LINK, NOT CONFIRMED: a FamilySearch tree that cites the 1910 Woodbine census (where she is indexed as \"Lannie Shocktovitz\") names her parents as Joseph Gershon Schocktowitz and Anna Potashnick, and graves for Joseph and Anna Schock stand in the same Cleveland cemetery as hers. That matches the couple in the paper. Conflict: the paper says the family left Woodbine for Cleveland in 1906; the 1910 census entry has them still in Woodbine.",
    "events": [
     {
      "type": "birth",
-     "year": 1900,
-     "est": true,
+     "year": 1900.458,
      "place": "Woodbine, New Jersey, USA",
-     "note": "Born in Woodbine (album photos 66, 88); year estimated, between 1893 and 1906"
+     "note": "16 Jun 1900, Woodbine (FamilySearch tree; album photos 66, 88)"
     },
     {
      "type": "residence",
-     "year": 1906,
+     "year": 1910.29,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "In her father's household in the 1910 census, indexed as \"Lannie Shocktovitz\" (cited by the FamilySearch tree; not viewed)"
+    },
+    {
+     "type": "marriage",
+     "year": 1927,
      "est": true,
      "place": "Cleveland, Ohio, USA",
-     "note": "Inferred: moved with the Schock family to Cleveland in 1906; later married Morris Gray of Cleveland"
+     "note": "Married Morris Gray, Cuyahoga County (FamilySearch tree, probable)"
+    },
+    {
+     "type": "death",
+     "year": 1987.4,
+     "place": "",
+     "note": "26 May 1987; buried in Cleveland beside Morris (Find a Grave)"
     }
    ],
    "links": [
@@ -478,6 +499,11 @@
      "label": "Diamond (2023), the Woodbine paper",
      "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
      "note": "Family history on pages 2 to 4"
+    },
+    {
+     "label": "familysearch.org",
+     "url": "https://ancestors.familysearch.org/en/LVGG-7K2/fannie-schoehtowitz-1900-1987",
+     "note": "Probable: a user-built tree for Fannie that cites the 1910 census and names her parents"
     }
    ]
   },
@@ -522,16 +548,6 @@
      "label": "Geni profile: Joe Potashnick (1879 - 1910)",
      "url": "https://www.geni.com/people/Joe-Potashnick/6000000018705460172",
      "note": "A user-built tree, a lead rather than proof; agrees with a death about 1910"
-    },
-    {
-     "label": "Diamond 2023",
-     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
-     "note": "Likely: Paper adds two daughters. A Geni profile is titled \"Joe Potashnick (1879 - 1910)\". Corroborates the c. 1910 death; new fact: b. 1879 (tree only). The Geni tree may come from the same family memory, so the…"
-    },
-    {
-     "label": "Geni",
-     "url": "https://www.geni.com/people/Joe-Potashnick/6000000018705460172",
-     "note": "Likely: Paper adds two daughters. A Geni profile is titled \"Joe Potashnick (1879 - 1910)\". Corroborates the c. 1910 death; new fact: b. 1879 (tree only). The Geni tree may come from the same family memory, so the…"
     }
    ]
   },
