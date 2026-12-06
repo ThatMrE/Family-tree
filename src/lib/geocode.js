@@ -74,7 +74,10 @@
     const usContext = parts.some((p) => US_WORDS.has(p)) || parts.some((p) => US_STATES[p]);
     parts = parts.map((p) => (usContext && US_STATES[p] ? US_STATES[p] : p));
     // "Georgia" alone is ambiguous: in a US context it is the state.
-    if (usContext) parts = parts.map((p) => (p === "georgia" ? "georgia, usa" : p === "washington" && parts.length > 1 ? "washington state" : p));
+    // "Washington" with more after it is the state, unless the next part is D.C.
+    const dc = (p) => p === "dc" || p === "d.c." || p === "district of columbia";
+    if (usContext) parts = parts.map((p, i) => (p === "georgia" ? "georgia, usa" : p === "washington" && parts.length > 1 && !dc(parts[i + 1]) ? "washington state" : p));
+    for (let i = 0; i + 1 < parts.length; i++) if (parts[i] === "washington" && dc(parts[i + 1])) { parts.splice(i, 2, "washington, dc"); break; }
     const tries = [];
     tries.push(parts.join(", "));
     const last = parts[parts.length - 1];

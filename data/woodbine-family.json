@@ -2,7 +2,7 @@
  "meta": {
   "title": "The Potashnick family of Woodbine",
   "homePersonId": "fannie_schock",
-  "note": "Built from Stephen A. Diamond, \"What Happened to the Agriculture in the Jewish Agricultural Colony in Woodbine, New Jersey?\" (2023), pages 2 to 4. Fannie Schock's link to Joseph and Anne Schockotovitz is probable, not confirmed. Only people born before 1926 are included."
+  "note": "Built from Stephen A. Diamond, \"What Happened to the Agriculture in the Jewish Agricultural Colony in Woodbine, New Jersey?\" (2023), pages 2 to 4, with the Schock family's dates from a user-built FamilySearch tree. Fannie Schock's link to Joseph and Anne Schockotovitz is probable, not confirmed. Only people born before 1926 are included."
  },
  "people": [
   {
@@ -379,11 +379,10 @@
    "notes": "Ida's younger sister. Married Joseph Schockotovitz in 1893; five children. The family (later Schock) left Woodbine for Cleveland in 1906. Sources: Diamond 2023, p. 3, Diamond 2023, p. 4.",
    "events": [
     {
-     "type": "residence",
-     "year": 1880,
-     "est": true,
+     "type": "birth",
+     "year": 1869.0,
      "place": "Valozhyn, Belarus",
-     "note": "Volozhin"
+     "note": "Jan 1869, Valozhyn; FamilySearch tree names her parents David Tzvi and Sarah Potashnick"
     },
     {
      "type": "immigration",
@@ -391,6 +390,12 @@
      "est": true,
      "place": "",
      "note": "Port of arrival not given. Came with her parents about 1887; Diamond 2023, p. 3"
+    },
+    {
+     "type": "death",
+     "year": 1933.03,
+     "place": "Cleveland, Ohio, USA",
+     "note": "13 Jan 1933, Cleveland (Ohio deaths, cited by the FamilySearch tree)"
     },
     {
      "type": "marriage",
@@ -402,7 +407,7 @@
      "type": "residence",
      "year": 1906,
      "place": "Cleveland, Ohio, USA",
-     "note": "Left Woodbine for Cleveland in 1906; Diamond 2023, p. 4. A FamilySearch tree places the family in Woodbine in the 1910 census, so the year is in doubt"
+     "note": "Left Woodbine for Cleveland in 1906; Diamond 2023, p. 4. The 1905 New Jersey state census still lists the family in New Jersey (FamilySearch tree)"
     }
    ],
    "links": [
@@ -413,8 +418,8 @@
     },
     {
      "label": "familysearch.org",
-     "url": "https://ancestors.familysearch.org/en/LVGG-7K2/fannie-schoehtowitz-1900-1987",
-     "note": "Probable: a user-built tree for Fannie that cites the 1910 census and names her parents"
+     "url": "https://ancestors.familysearch.org/en/LVGL-Y7R/anna-potashnick-1869-1933",
+     "note": "Probable: a user-built FamilySearch tree; its census, birth, marriage and death sources were not viewed"
     }
    ]
   },
@@ -422,9 +427,18 @@
    "id": "joseph_schockotovitz",
    "name": "Joseph Schockotovitz (Schock)",
    "sex": "M",
-   "parents": [],
+   "parents": [
+    "morton_schockotovitz",
+    "sarah_davidson"
+   ],
    "notes": "An early Woodbine settler. Opened a hardware store in Cleveland, where several Dimenstein sons later worked for \"Uncle Joe\". Sources: Diamond 2023, p. 4.",
    "events": [
+    {
+     "type": "birth",
+     "year": 1874.536,
+     "place": "Poland",
+     "note": "15 Jul 1874, Poland (FamilySearch tree, probable)"
+    },
     {
      "type": "marriage",
      "year": 1893,
@@ -432,10 +446,16 @@
      "note": "Married Anne Potashnick; Diamond 2023, p. 4"
     },
     {
+     "type": "death",
+     "year": 1951.208,
+     "place": "Cleveland, Ohio, USA",
+     "note": "17 Mar 1951, Cleveland (Ohio deaths, cited by the FamilySearch tree)"
+    },
+    {
      "type": "residence",
      "year": 1906,
      "place": "Cleveland, Ohio, USA",
-     "note": "Moved the family to Cleveland in 1906; Diamond 2023, p. 4. A FamilySearch tree places the family in Woodbine in the 1910 census, so the year is in doubt"
+     "note": "Moved the family to Cleveland in 1906; Diamond 2023, p. 4. The 1905 New Jersey state census still lists the family in New Jersey (FamilySearch tree)"
     },
     {
      "type": "occupation",
@@ -453,8 +473,8 @@
     },
     {
      "label": "familysearch.org",
-     "url": "https://ancestors.familysearch.org/en/LVGG-7K2/fannie-schoehtowitz-1900-1987",
-     "note": "Probable: a user-built tree for Fannie that cites the 1910 census and names her parents"
+     "url": "https://ancestors.familysearch.org/en/LQBM-93K/joseph-gershon-schocktowitz-1874-1951",
+     "note": "Probable: a user-built FamilySearch tree; its census, birth, marriage and death sources were not viewed"
     }
    ]
   },
@@ -466,19 +486,13 @@
     "joseph_schockotovitz",
     "anne_potashnick"
    ],
-   "notes": "Born Fannie Schocktowitz in Woodbine, 16 Jun 1900; later Schock. Married Morris Gray in Cleveland in 1927 and died 26 May 1987 (Eric Roth's album, photos 66, 88; family research, Dec 2026). PROBABLE LINK, NOT CONFIRMED: a FamilySearch tree that cites the 1910 Woodbine census (where she is indexed as \"Lannie Shocktovitz\") names her parents as Joseph Gershon Schocktowitz and Anna Potashnick, and graves for Joseph and Anna Schock stand in the same Cleveland cemetery as hers. That matches the couple in the paper. Conflict: the paper says the family left Woodbine for Cleveland in 1906; the 1910 census entry has them still in Woodbine.",
+   "notes": "Born Fannie Schocktowitz in Woodbine, 16 Jun 1900; later Schock. Married Morris Gray in Cleveland in 1927 and died 26 May 1987 (Eric Roth's album, photos 66, 88; FamilySearch tree). Listed in her father's household in the 1910 census, indexed as \"Lannie Shocktovitz\"; the tree does not show the census place, so it is not mapped. PROBABLE LINK, NOT CONFIRMED: the FamilySearch tree names her parents as Joseph Gershon Schocktowitz and Anna Potashnick, and gives Anna's parents as David Tzvi and Sarah Potashnick of Valozhyn, the family in the paper. The tree is user-built; the census and marriage records it cites were not viewed.",
    "events": [
     {
      "type": "birth",
      "year": 1900.458,
      "place": "Woodbine, New Jersey, USA",
      "note": "16 Jun 1900, Woodbine (FamilySearch tree; album photos 66, 88)"
-    },
-    {
-     "type": "residence",
-     "year": 1910.29,
-     "place": "Woodbine, New Jersey, USA",
-     "note": "In her father's household in the 1910 census, indexed as \"Lannie Shocktovitz\" (cited by the FamilySearch tree; not viewed)"
     },
     {
      "type": "marriage",
@@ -503,7 +517,7 @@
     {
      "label": "familysearch.org",
      "url": "https://ancestors.familysearch.org/en/LVGG-7K2/fannie-schoehtowitz-1900-1987",
-     "note": "Probable: a user-built tree for Fannie that cites the 1910 census and names her parents"
+     "note": "Probable: a user-built FamilySearch tree; its census, birth, marriage and death sources were not viewed"
     }
    ]
   },
@@ -659,6 +673,232 @@
      "label": "Diamond (2023), the Woodbine paper",
      "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
      "note": "Family history on pages 2 to 4"
+    }
+   ]
+  },
+  {
+   "id": "morton_schockotovitz",
+   "name": "Morton Yitzhak Schockotovitz",
+   "sex": "M",
+   "parents": [],
+   "notes": "Joseph's father, named on Joseph's Ohio death record (cited by the FamilySearch tree). Died 1905 in Carmel, New Jersey, another Jewish farm colony.",
+   "events": [
+    {
+     "type": "death",
+     "year": 1905,
+     "place": "Carmel, New Jersey, USA",
+     "note": "Carmel, Deerfield Township (FamilySearch tree)"
+    }
+   ],
+   "links": [
+    {
+     "label": "familysearch.org",
+     "url": "https://ancestors.familysearch.org/en/LKLN-G8C/morton-yitzhak-schockotovitz-1905",
+     "note": "Probable: a user-built FamilySearch tree; its census, birth, marriage and death sources were not viewed"
+    }
+   ]
+  },
+  {
+   "id": "sarah_davidson",
+   "name": "Sarah Rebecca Schock (née Davidson)",
+   "sex": "F",
+   "parents": [],
+   "notes": "Joseph's mother, named on his Ohio death record (cited by the FamilySearch tree). Born 1842; died 28 Jan 1917 and buried in Cleveland, in the same cemetery as her son.",
+   "events": [
+    {
+     "type": "birth",
+     "year": 1842,
+     "est": true,
+     "place": "",
+     "note": "1842; place not given"
+    },
+    {
+     "type": "burial",
+     "year": 1917.074,
+     "place": "Cleveland, Ohio, USA",
+     "note": "Died 28 Jan 1917; buried in Cleveland (Find a Grave index)"
+    }
+   ],
+   "links": [
+    {
+     "label": "familysearch.org",
+     "url": "https://ancestors.familysearch.org/en/LVGG-X3W/sarah-rebecca-davidson-1842-1917",
+     "note": "Probable: a user-built FamilySearch tree; its census, birth, marriage and death sources were not viewed"
+    }
+   ]
+  },
+  {
+   "id": "abe_schock",
+   "name": "Abraham \"Abe\" Gershon Schock",
+   "sex": "M",
+   "parents": [
+    "joseph_schockotovitz",
+    "anne_potashnick"
+   ],
+   "notes": "Eldest of the five children. In his father's household in the 1910 census as Abraham Shocktovitz. Married Sarah Shirley Joseph in Cleveland in 1931. Sources: FamilySearch tree.",
+   "events": [
+    {
+     "type": "birth",
+     "year": 1894.708,
+     "place": "Atlantic City, New Jersey, USA",
+     "note": "16 Sep 1894, Atlantic City (New Jersey births, cited by the tree)"
+    },
+    {
+     "type": "marriage",
+     "year": 1931,
+     "est": true,
+     "place": "Cleveland, Ohio, USA",
+     "note": "Married Sarah Shirley Joseph, Cuyahoga County"
+    },
+    {
+     "type": "death",
+     "year": 1976.917,
+     "place": "University Heights, Ohio, USA",
+     "note": "1 Dec 1976"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    },
+    {
+     "label": "familysearch.org",
+     "url": "https://ancestors.familysearch.org/en/LVGG-45Y/abraham-%22abe%22-gershon-schocktowitz-1894-1976",
+     "note": "Probable: a user-built FamilySearch tree; its census, birth, marriage and death sources were not viewed"
+    }
+   ]
+  },
+  {
+   "id": "rose_schock",
+   "name": "Rose Edlavitch (née Schock)",
+   "sex": "F",
+   "parents": [
+    "joseph_schockotovitz",
+    "anne_potashnick"
+   ],
+   "notes": "Listed as Rose Shochtovitz in the 1905 New Jersey state census. Married Solomon Edlavitch in Cleveland in 1937. Died in Washington, D.C., and was buried in Cleveland. Sources: FamilySearch tree.",
+   "events": [
+    {
+     "type": "birth",
+     "year": 1899.213,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "19 Mar 1899, Woodbine"
+    },
+    {
+     "type": "marriage",
+     "year": 1937.85,
+     "place": "Cleveland, Ohio, USA",
+     "note": "Married Solomon Edlavitch, 7 Nov 1937"
+    },
+    {
+     "type": "death",
+     "year": 1940.616,
+     "place": "Washington, D.C., USA",
+     "note": "13 Aug 1940; buried in Cleveland"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    },
+    {
+     "label": "familysearch.org",
+     "url": "https://ancestors.familysearch.org/en/LVGG-3F6/rose-schoehtowitz-1899-1940",
+     "note": "Probable: a user-built FamilySearch tree; its census, birth, marriage and death sources were not viewed"
+    }
+   ]
+  },
+  {
+   "id": "hyman_schock",
+   "name": "Dr. Hyman Charles Schock (Shockotovitz)",
+   "sex": "M",
+   "parents": [
+    "joseph_schockotovitz",
+    "anne_potashnick"
+   ],
+   "notes": "In his father's household in the 1910 census as Hyman Shocktovitz; later H. Charles Schock. Married Claudia S. Liebenthal in Cleveland in 1935. Buried at Mayfield Cemetery, Cleveland Heights. Sources: FamilySearch tree.",
+   "events": [
+    {
+     "type": "birth",
+     "year": 1903.0,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "2 Jan 1903, Woodbine"
+    },
+    {
+     "type": "marriage",
+     "year": 1935.65,
+     "place": "Cleveland, Ohio, USA",
+     "note": "Married Claudia S. Liebenthal, 26 Aug 1935"
+    },
+    {
+     "type": "death",
+     "year": 1994.47,
+     "place": "Beachwood, Ohio, USA",
+     "note": "21 Jun 1994"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    },
+    {
+     "label": "familysearch.org",
+     "url": "https://ancestors.familysearch.org/en/LYJ8-YYN/dr-hyman-charles-shockotovitz.schock-1903-1994",
+     "note": "Probable: a user-built FamilySearch tree; its census, birth, marriage and death sources were not viewed"
+    }
+   ]
+  },
+  {
+   "id": "lenore_schock",
+   "name": "Lenore V. Amster (née Schock)",
+   "sex": "F",
+   "parents": [
+    "joseph_schockotovitz",
+    "anne_potashnick"
+   ],
+   "notes": "Youngest of the five. Married Abe Edward Amster in 1938; in the 1950 census in Cleveland. Sources: FamilySearch tree.",
+   "events": [
+    {
+     "type": "birth",
+     "year": 1905.664,
+     "place": "Woodbine, New Jersey, USA",
+     "note": "31 Aug 1905, Woodbine"
+    },
+    {
+     "type": "marriage",
+     "year": 1938.11,
+     "place": "",
+     "note": "Married Abe Edward Amster, 10 Feb 1938, Ohio"
+    },
+    {
+     "type": "census",
+     "year": 1950.29,
+     "place": "Cleveland, Ohio, USA",
+     "note": "1950 census, Tremont, Cleveland"
+    },
+    {
+     "type": "death",
+     "year": 1993.13,
+     "place": "Beachwood, Ohio, USA",
+     "note": "18 Feb 1993"
+    }
+   ],
+   "links": [
+    {
+     "label": "Diamond (2023), the Woodbine paper",
+     "url": "https://www.academia.edu/105122806/WHAT_HAPPENED_TO_THE_AGRICULTURE_IN_THE_JEWISH_AGRICULTURAL_COLONY_IN_WOODBINE_NEW_JERSEY",
+     "note": "Family history on pages 2 to 4"
+    },
+    {
+     "label": "familysearch.org",
+     "url": "https://ancestors.familysearch.org/en/LVGG-8YR/lenore-v-schoehtowitz-1905-1993",
+     "note": "Probable: a user-built FamilySearch tree; its census, birth, marriage and death sources were not viewed"
     }
    ]
   }

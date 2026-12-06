@@ -73,6 +73,11 @@ test("Geocoder resolves historic and abbreviated places", () => {
   assert.ok(geo.resolve("Kraków, Poland").lat > 50);
   assert.ok(geo.resolve("Komárno (Slovakia) / Komárom (Hungary), Slovakia/Hungary").lat > 47);
   assert.ok(geo.resolve("Camp Upton (now Brookhaven National Laboratory), NY, New York, USA"), "asides are ignored");
+  for (const dc of ["Washington, D.C., USA", "Washington, DC, USA", "Washington, District of Columbia, USA"]) {
+    const h = geo.resolve(dc);
+    assert.ok(h && Math.abs(h.lat - 38.9) < 0.3 && Math.abs(h.lon + 77.0) < 0.3, dc + " is the capital, not the state");
+  }
+  assert.ok(geo.resolve("Seattle, Washington, USA").lon < -120, "Washington with a city before it is still the state");
 });
 
 test("CSV import with estimates, parents and event lists", () => {

@@ -183,6 +183,7 @@
     "valozhyn": [54.09, 26.53, C], "volozhin": [54.09, 26.53, C], "wolozyn": [54.09, 26.53, C],
     "woodbine": [39.24, -74.81, C], "woodbine, new jersey": [39.24, -74.81, C], "vineland": [39.49, -75.03, C], "alliance colony": [39.53, -75.13, C],
     "sea isle city": [39.15, -74.69, C], "cape may": [38.94, -74.91, C], "atlantic city": [39.36, -74.42, C], "elkton": [39.61, -75.83, C],
+    "carmel, new jersey": [39.43, -75.13, C], "beachwood, ohio": [41.46, -81.51, C], "university heights, ohio": [41.50, -81.54, C], "cleveland heights": [41.52, -81.56, C], "cleveland heights, ohio": [41.52, -81.56, C],
 
     // ---- WWII & military sites that show up in service records
     "guadalcanal": [-9.6, 160.15, R], "guadalcanal, solomon islands": [-9.6, 160.15, R], "honiara": [-9.43, 159.95, C],
