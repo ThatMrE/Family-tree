@@ -49,6 +49,24 @@
   /** Resolve a free-text place ("Brody, Galicia, Austria-Hungary"). Returns
    * {lat, lon, precision, matched, approximate} or null. */
   function resolve(place) {
+    const hit = resolveExact(place);
+    if (hit || !place) return hit;
+    // Genealogy places often carry asides and alternatives:
+    // "Komárno (Slovakia) / Komárom (Hungary)". Retry without the asides,
+    // then with each alternative on its own.
+    const plain = String(place).replace(/\([^)]*\)/g, " ");
+    if (plain !== place) { const h = resolveExact(plain); if (h) return Object.assign(h, { approximate: true }); }
+    if (plain.includes("/")) {
+      const tail = plain.includes(",") ? plain.slice(plain.indexOf(",")) : "";
+      for (const alt of plain.split(",")[0].split("/")) {
+        const h = resolveExact(alt + tail) || resolveExact(alt);
+        if (h) return Object.assign(h, { approximate: true });
+      }
+    }
+    return null;
+  }
+
+  function resolveExact(place) {
     const full = norm(place);
     if (!full) return null;
     let parts = full.split(", ").filter(Boolean);

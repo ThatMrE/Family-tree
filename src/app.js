@@ -421,7 +421,8 @@
     if (it.world) return `<b>${esc(it.world.title)}</b>`;
     if (it.deep) return `<b>${esc(it.deep.line === "maternal" ? "Maternal" : "Paternal")} line</b> (${esc(it.deep.haplogroup)}) reaches ${esc(it.waypoint.place)}`;
     const e = it.event, p = it.person;
-    const verbs = { birth: "is born", death: "dies", burial: "is buried", emigration: "emigrates from", immigration: "arrives in", residence: "lives in", military: "serves at", marriage: "marries in", education: "studies in", census: "is recorded in", naturalization: "is naturalized in" };
+    const verbs = { birth: "is born", death: "dies", burial: "is buried", emigration: "emigrates from", immigration: "arrives in", residence: "lives in", military: "serves at", marriage: "marries in", education: "studies in", census: "is recorded in", naturalization: "is naturalized in",
+      move: "moves to", flight: "flees to", deportation: "is deported to", internment: "is interned at", release: "is released from", job: "works in", travel: "travels to", document: "receives papers in", departure: "leaves", engagement: "gets engaged in", divorce: "divorces in", name_change: "changes the family name in", religious: "marks a religious milestone in", retirement: "retires in" };
     const v = verbs[e.type] || e.type;
     let vv = v;
     if (/ in$/.test(vv) && /\b(island|garden|harbou?r)\b/i.test(e.place.split(",")[0])) vv = vv.replace(/ in$/, " at");
@@ -432,8 +433,9 @@
   function renderCaption() {
     $("capYear").textContent = fmtYear(S.y);
     // Most recent event at or just before the current year.
+    // The latest family record (world events have their own card below).
     let best = null;
-    for (const s of S.steps) { if (s.year <= S.y + 0.001) best = s; else break; }
+    for (const s of S.steps) { if (s.year <= S.y + 0.001) { if (!s.it.world) best = s; } else break; }
     const recent = best && S.y - best.year < (S.y < S.scale.recMin ? 1e6 : 6);
     $("capWhat").innerHTML = recent && !best.it.world ? `<span class="mono">${fmtYear(best.year, true)}</span> · ${describe(best.it)}` : "";
     const act = activeWorld().slice(0, 2);
@@ -486,8 +488,8 @@
   }
   function placeLine(p) {
     const t = S.tracks.get(p.id) || [];
-    const first = p.events.find((e) => e.place);
-    const last = [...p.events].reverse().find((e) => e.place);
+    const first = t.length ? t[0] : p.events.find((e) => e.place);
+    const last = t.length ? t[t.length - 1] : [...p.events].reverse().find((e) => e.place);
     if (!first) return "No places recorded";
     const a = first.place.split(",")[0], b = last && last !== first ? last.place.split(",")[0] : "";
     return (b && b !== a ? a + " → " + b : a) + (t.length ? "" : " · not on map");
@@ -560,9 +562,10 @@
     const rel = g != null ? (g === 0 ? "Home person" : model.generationLabel(g).replace(/s$/, "") + " · direct line") : "Relative" + (p.relation ? " · " + p.relation : "");
     const evs = p.events.slice().sort((a, b) => (a.year ?? 1e9) - (b.year ?? 1e9)).map((e) => `<div class="ev"><span class="y">${e.year != null ? (e.est ? "~" : "") + esc(fmtYear(e.year, true)) : "—"}</span>
       <span><span class="t">${esc(e.type)}</span>${e.place ? " · " + esc(e.place) : ""}${e.lat == null && e.place ? '<span class="badge">not placed</span>' : ""}${e.precision && /approx|country|region/.test(e.precision) ? '<span class="badge">' + esc(e.precision.replace(" (approx.)", "")) + " level</span>" : ""}</span>
-      ${e.note ? `<span class="n">${esc(e.note)}</span>` : ""}</div>`).join("");
+      ${e.note ? `<span class="n">${esc(e.note)}</span>` : ""}${e.url ? `<span class="n"><a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.source || "Source")} ↗</a></span>` : ""}</div>`).join("");
     el.innerHTML = `<h4>${esc(p.name)}</h4><div class="rel">${esc(rel)} · ${esc(lifespan(p))}</div>
       ${p.notes ? `<p>${esc(p.notes)}</p>` : ""}${evs || '<p class="muted">No events yet.</p>'}
+      ${(p.links || []).length ? `<h5 class="rec">Records</h5>` + p.links.map((l) => `<div class="ev rec"><span class="y">↗</span><span><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></span>${l.note ? `<span class="n">${esc(l.note)}</span>` : ""}</div>`).join("") : ""}
       ${histFor(p)}
       <div class="acts"><button class="btn" type="button" data-act="edit">Edit</button>
       <button class="btn" type="button" data-act="focus">Show on map</button>
@@ -808,7 +811,10 @@
   const VERBS = { birth: "was born in", christening: "was christened in", baptism: "was baptised in", residence: "lived in",
     immigration: "arrived in", emigration: "set out from", naturalization: "was naturalized in", census: "was counted in the census in",
     military: "served at", education: "studied in", graduation: "graduated in", marriage: "married in", occupation: "worked in",
-    arrival: "arrived in", departure: "left", death: "died in", burial: "was buried in", retirement: "retired in" };
+    arrival: "arrived in", departure: "left", death: "died in", burial: "was buried in", retirement: "retired in",
+    move: "moved to", flight: "fled to", deportation: "was deported to", internment: "was interned at", release: "was released from",
+    job: "worked in", travel: "travelled to", document: "received papers in", engagement: "got engaged in", divorce: "divorced in",
+    name_change: "changed the family name in", religious: "marked a religious milestone in", adoption: "was adopted in" };
   const yr = (e) => (e.est ? "around " : "") + fmtYear(Math.floor(e.year), true);
   const short = (pl) => pl.split(",").slice(0, 2).join(",").trim();
 

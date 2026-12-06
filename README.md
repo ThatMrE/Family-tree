@@ -31,6 +31,7 @@ dad,Your Father,M,,,~1960,"Boston, Massachusetts, USA",,,,
 
 ## How it works
 
+- **Outside records** can be attached to a person as `links: [{label, url, note}]`, or to an event as `url` and `source`; they show as links on the person's card. Only http(s) links are kept.
 - **Places** are matched against a built-in atlas of about 570 cities, historic regions (Galicia, Prussia, the Pale of Settlement, Ulster), emigration ports (Hamburg, Bremen, Queenstown, Ellis Island) and every country. GEDCOM coordinates (`MAP/LATI/LONG`) are used when present. Anything the atlas can't place is listed on the map; you can edit it or look it up on OpenStreetMap (opt-in, sends only the place name, and only works when the file is opened directly in a browser).
 - **Direct line** is traced from the home person through their parents. Choose any person and click *Trace lineage from here* to switch. A person can also be marked `"direct": true, "generation": 2` in JSON when you know they are, say, a grandfather but not on which side.
 - **Migrations** are drawn as great-circle arcs, timed to arrive at each recorded event. Golden dashed lines connect each direct ancestor's birthplace to the next generation's. Every route stays bright for a few years after it is drawn, then recedes to a faint trail (relatives further than the direct line), so the map shows what is happening now. The more routes on screen, the softer the old ones get, so big trees stay readable. Selecting a person quiets everyone else and makes their routes glow. Trees over 400 people start with departed markers hidden. On phones, lines are thinner, captions shrink to one line, the legend folds into a Layers button, and tapping a person zooms the map to them.
@@ -51,5 +52,7 @@ node build.mjs --site <path>   # demo-only edition for elliotroth.com/research/l
 Source lives in `src/` (`app.js` for the UI, `lib/` for parsing and the model) and is inlined into one HTML file by `build.mjs`. Trees placed in `private/` (gitignored) are built into `private/lineage-map.personal.html` as extra presets, so personal family data never ends up in `dist/` or in git.
 
 `data/demo-family.json` is an invented family used as the example; none of its people are real.
+
+`data/roth-family.json` is a real example: the Roth family, built from a transcription of Eric Roth's family album (121 photos). Every person and event cites its album photo numbers, and conflicting records are kept as notes rather than merged. Everyone who may be living (no death record and born in the last 100 years, or no way to tell) is left out, together with any event that involves them, any sentence that names them, home addresses from 1950 on, health details and ID numbers. Places without coordinates in the album use the town's coordinates where the album gives them, otherwise the built-in atlas, and each is marked with how precise it is.
 
 Map data: [world-atlas](https://github.com/topojson/world-atlas) (Natural Earth, public domain). Libraries: d3 and topojson-client (ISC).

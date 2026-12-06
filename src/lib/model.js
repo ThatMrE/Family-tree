@@ -17,7 +17,15 @@
 
   const EVENT_ORDER = { birth: 0, christening: 1, baptism: 1, residence: 3, death: 8, burial: 9, cremation: 9 };
   const MOVE_TYPES = new Set(["birth", "christening", "baptism", "residence", "immigration", "emigration", "naturalization",
-    "census", "arrival", "departure", "military", "education", "graduation", "marriage", "occupation", "death", "burial", "event", "retirement"]);
+    "census", "arrival", "departure", "military", "education", "graduation", "marriage", "occupation", "death", "burial", "event", "retirement",
+    "move", "flight", "deportation", "internment", "release", "job", "document", "engagement", "divorce", "name_change", "religious"]);
+  // Trips are round journeys: they stay in a person's story but don't move their marker.
+
+  /** Only http(s) links are kept, so imported files can't smuggle script URLs into the page. */
+  function safeUrl(u) {
+    const s = String(u || "").trim();
+    return /^https?:\/\/[^\s"<>]+$/i.test(s) ? s : "";
+  }
 
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "p"; }
 
@@ -38,12 +46,16 @@
         };
         if (e.lat != null && e.lon != null && isFinite(+e.lat) && isFinite(+e.lon)) { ev.lat = +e.lat; ev.lon = +e.lon; ev.precision = e.precision || "given"; }
         if (e.note) ev.note = String(e.note);
+        const u = safeUrl(e.url);
+        if (u) { ev.url = u; if (e.source) ev.source = String(e.source); }
         return ev;
       });
       return {
         id, name: String(p.name || "Unnamed"), sex: (p.sex || "").toString().charAt(0).toUpperCase(),
         parents: (p.parents || []).map(String), est: !!p.est, direct: !!p.direct,
         generation: p.generation != null ? +p.generation : null, relation: p.relation || "", notes: p.notes || "", events,
+        // Outside records: [{label, url, note}] shown as links on the person's card.
+        links: (Array.isArray(p.links) ? p.links : []).map((l) => ({ label: String(l.label || l.url || ""), url: safeUrl(l.url), note: l.note ? String(l.note) : "" })).filter((l) => l.url),
       };
     });
     const known = new Set(people.map((p) => p.id));

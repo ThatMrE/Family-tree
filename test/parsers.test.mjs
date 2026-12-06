@@ -71,6 +71,8 @@ test("Geocoder resolves historic and abbreviated places", () => {
   assert.equal(geo.resolve("Macon, GA").matched, "georgia, usa");
   assert.equal(geo.resolve("Zzyzx Nowhere"), null);
   assert.ok(geo.resolve("Kraków, Poland").lat > 50);
+  assert.ok(geo.resolve("Komárno (Slovakia) / Komárom (Hungary), Slovakia/Hungary").lat > 47);
+  assert.ok(geo.resolve("Camp Upton (now Brookhaven National Laboratory), NY, New York, USA"), "asides are ignored");
 });
 
 test("CSV import with estimates, parents and event lists", () => {
@@ -134,6 +136,14 @@ test("Model: direct line, positions and migration timing on the demo", () => {
   const tl = model.timeline(t);
   assert.ok(tl[0].deep, "deep-time waypoints come first");
   assert.ok(tl.at(-1).year >= 2023);
+});
+
+test("Model: outside record links keep only http(s) URLs", () => {
+  const t = model.normalize({ people: [{ id: "a", name: "A", links: [{ label: "Grave", url: "https://example.org/g" }, { label: "Bad", url: "javascript:alert(1)" }],
+    events: [{ type: "death", year: 1923, url: "https://example.org/d", source: "Cemetery list" }, { type: "birth", year: 1853, url: "data:text/html,x" }] }] });
+  assert.deepEqual(t.people[0].links.map((l) => l.label), ["Grave"]);
+  assert.equal(t.people[0].events[0].url, "https://example.org/d");
+  assert.equal(t.people[0].events[1].url, undefined);
 });
 
 test("Model: explicit direct flag and merge", () => {

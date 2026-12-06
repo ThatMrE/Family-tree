@@ -35,7 +35,10 @@
     "basque country": [43.0, -2.6, R], "normandy": [49.1, 0.0, R], "brittany": [48.2, -3.0, R], "ulster": [54.7, -6.8, R],
     "munster": [52.3, -8.6, R], "leinster": [53.1, -7.0, R], "connacht": [53.7, -9.0, R], "highlands": [57.3, -4.8, R],
     "cornwall": [50.4, -4.9, R], "yorkshire": [54.0, -1.5, R], "lancashire": [53.8, -2.6, R], "kent": [51.2, 0.7, R],
-    "flanders": [51.0, 3.7, R], "palestine": [31.9, 35.2, N], "mandatory palestine": [31.9, 35.2, N], "judea": [31.7, 35.2, R],
+    "flanders": [51.0, 3.7, R], "palestine": [31.9, 35.2, N], "mandatory palestine": [31.9, 35.2, N],
+    "palestine british mandate": [31.9, 35.2, N], "british mandate palestine": [31.9, 35.2, N],
+    "komarno": [47.76, 18.13, C], "komarom": [47.74, 18.12, C], "komorn": [47.76, 18.13, C],
+    "panama canal zone": [9.08, -79.68, R], "canal zone": [9.08, -79.68, R], "judea": [31.7, 35.2, R],
     "levant": [33.5, 36.0, R], "mesopotamia": [33.3, 44.4, R], "anatolia": [39.0, 33.0, R], "caucasus": [42.5, 44.5, R],
     "manchuria": [44.0, 126.0, R], "korea": [37.5, 127.5, N], "siam": [15.0, 101.0, N], "burma": [19.7, 96.1, N],
     "ceylon": [7.9, 80.7, N], "british india": [23.0, 79.0, N], "bengal": [23.5, 88.5, R], "punjab": [31.0, 74.5, R],
@@ -160,6 +163,21 @@
     "jakarta": [-6.21, 106.85, C], "batavia": [-6.21, 106.85, C], "sydney": [-33.87, 151.21, C], "melbourne": [-37.81, 144.96, C],
     "melbourne, australia": [-37.81, 144.96, C], "brisbane": [-27.47, 153.03, C], "perth": [-31.95, 115.86, C], "adelaide": [-34.93, 138.6, C],
     "auckland": [-36.85, 174.76, C], "wellington": [-41.29, 174.78, C],
+
+    // ---- Baden, the Palatinate and refuge in France (common in German-Jewish family histories)
+    "heidelberg": [49.40, 8.67, C], "mannheim": [49.49, 8.47, C], "karlsruhe": [49.01, 8.40, C], "bruchsal": [49.12, 8.60, C],
+    "gondelsheim": [49.06, 8.66, C], "pforzheim": [48.89, 8.70, C], "freiburg": [47.99, 7.84, C], "freiburg im breisgau": [47.99, 7.84, C],
+    "baden-baden": [48.76, 8.24, C], "worms": [49.63, 8.36, C], "mainz": [50.0, 8.27, C], "speyer": [49.32, 8.43, C],
+    "ludwigshafen": [49.48, 8.44, C], "darmstadt": [49.87, 8.65, C], "wiesbaden": [50.08, 8.24, C], "bad buchau": [48.06, 9.61, C],
+    "buchau": [48.06, 9.61, C], "ulm": [48.40, 9.99, C], "augsburg": [48.37, 10.90, C], "wurzburg": [49.79, 9.95, C],
+    "camp de gurs": [43.27, -0.74, C], "gurs": [43.27, -0.74, C], "rivesaltes": [42.77, 2.87, C], "drancy": [48.92, 2.45, C],
+    "noe": [43.36, 1.28, C], "recebedou": [43.53, 1.40, C], "les milles": [43.50, 5.38, C],
+    "theresienstadt": [50.51, 14.15, C], "terezin": [50.51, 14.15, C], "auschwitz": [50.03, 19.20, C], "oswiecim": [50.03, 19.20, C],
+    "dachau": [48.26, 11.43, C], "buchenwald": [51.02, 11.25, C], "sachsenhausen": [52.77, 13.26, C], "bergen-belsen": [52.76, 9.91, C],
+    "riga ghetto": [56.94, 24.11, C], "lodz ghetto": [51.78, 19.45, C], "majdanek": [51.22, 22.60, C], "sobibor": [51.45, 23.59, C], "treblinka": [52.63, 22.05, C],
+    "pau": [43.30, -0.37, C], "oloron-sainte-marie": [43.19, -0.61, C], "oloron": [43.19, -0.61, C], "tence": [45.11, 4.29, C],
+    "le chambon-sur-lignon": [45.06, 4.30, C], "le puy-en-velay": [45.04, 3.88, C], "lyon": [45.76, 4.84, C], "vichy": [46.13, 3.43, C],
+    "suresnes": [48.87, 2.23, C], "annecy": [45.90, 6.13, C], "lausanne": [46.52, 6.63, C], "lisbon, portugal": [38.72, -9.14, C],
 
     // ---- WWII & military sites that show up in service records
     "guadalcanal": [-9.6, 160.15, R], "guadalcanal, solomon islands": [-9.6, 160.15, R], "honiara": [-9.43, 159.95, C],

@@ -33,8 +33,11 @@ function page({ presets, inlineLibs, standalone }) {
 }
 
 const demoPreset = { key: "demo", label: demo.meta.title, data: demo };
+// A real, privacy-filtered example: Eric Roth's album, with everyone who may be living left out.
+const roth = existsSync(new URL("./data/roth-family.json", import.meta.url)) ? JSON.parse(read("./data/roth-family.json")) : null;
+const examples = roth ? [demoPreset, { key: "roth", label: roth.meta.title, data: roth }] : [demoPreset];
 mkdirSync(new URL("./dist/", import.meta.url), { recursive: true });
-writeFileSync(new URL("./dist/lineage-map.html", import.meta.url), page({ presets: [demoPreset], inlineLibs: true, standalone: true }));
+writeFileSync(new URL("./dist/lineage-map.html", import.meta.url), page({ presets: examples, inlineLibs: true, standalone: true }));
 console.log("wrote dist/lineage-map.html");
 
 // --site <file>: a public, demo-only edition for elliotroth.com/research/.
@@ -43,7 +46,7 @@ console.log("wrote dist/lineage-map.html");
 const siteIdx = process.argv.indexOf("--site");
 if (siteIdx > 0) {
   const out = process.argv[siteIdx + 1];
-  let html = page({ presets: [demoPreset], inlineLibs: true, standalone: true })
+  let html = page({ presets: examples, inlineLibs: true, standalone: true })
     .replace(/family=IBM\+Plex\+Mono:wght@400;500&family=IBM\+Plex\+Sans:wght@400;500;600&family=Instrument\+Serif&display=swap/, "family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap")
     .replace("</style>", `
 /* elliotroth.com edition: sans-serif only, no italics */
@@ -65,10 +68,10 @@ const personal = existsSync(privDir)
   ? readdirSync(privDir).filter((f) => f.endsWith(".json")).map((f) => {
       const data = JSON.parse(readFileSync(new URL(f, privDir), "utf8"));
       return { key: f.replace(/\.json$/, ""), label: data.meta && data.meta.title ? data.meta.title : f, data };
-    })
+    }).sort((a, b) => ((a.data.meta && a.data.meta.priority) || 9) - ((b.data.meta && b.data.meta.priority) || 9))
   : [];
 if (personal.length) {
-  const presets = [...personal, demoPreset];
+  const presets = [...personal, ...examples];
   writeFileSync(new URL("./lineage-map.personal.html", privDir), page({ presets, inlineLibs: true, standalone: true }));
   console.log("wrote private/lineage-map.personal.html (" + personal.map((p) => p.key).join(", ") + ")");
   if (wantArtifact) {
@@ -76,6 +79,6 @@ if (personal.length) {
     console.log("wrote private/lineage-map.artifact.html");
   }
 } else if (wantArtifact) {
-  writeFileSync(new URL("./dist/lineage-map.artifact.html", import.meta.url), page({ presets: [demoPreset], inlineLibs: false, standalone: false }));
+  writeFileSync(new URL("./dist/lineage-map.artifact.html", import.meta.url), page({ presets: examples, inlineLibs: false, standalone: false }));
   console.log("wrote dist/lineage-map.artifact.html");
 }
