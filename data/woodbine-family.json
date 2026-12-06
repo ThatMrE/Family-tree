@@ -728,6 +728,38 @@
    ]
   },
   {
+   "id": "mary_shochtovitz",
+   "name": "Mary Shochtovitz",
+   "sex": "F",
+   "parents": [
+    "morton_schockotovitz",
+    "sarah_davidson"
+   ],
+   "notes": "Joseph's younger sister, on the FamilySearch tree as a daughter of Morton and Sarah. Born in Russia in 1886. Listed in the 1905 New Jersey state census; the tree indexes the place as Delaware, Knowlton Township, Warren County, which looks like an indexing slip, so it is not mapped. Her later life is not known. Sources: FamilySearch tree.",
+   "events": [
+    {
+     "type": "birth",
+     "year": 1886,
+     "est": true,
+     "place": "Russia",
+     "note": "1886, Russia (FamilySearch tree)"
+    },
+    {
+     "type": "census",
+     "year": 1905,
+     "place": "",
+     "note": "1905 New Jersey state census, as Mary Shochtovitz; place not mapped"
+    }
+   ],
+   "links": [
+    {
+     "label": "familysearch.org",
+     "url": "https://ancestors.familysearch.org/en/PMG4-25S/mary-shochtovitz-1886",
+     "note": "Probable: a user-built FamilySearch tree; its census, birth, marriage and death sources were not viewed"
+    }
+   ]
+  },
+  {
    "id": "abe_schock",
    "name": "Abraham \"Abe\" Gershon Schock",
    "sex": "M",
