@@ -703,7 +703,7 @@
    "name": "Sarah Rebecca Schock (née Davidson)",
    "sex": "F",
    "parents": [],
-   "notes": "Joseph's mother, named on his Ohio death record (cited by the FamilySearch tree). Born 1842; died 28 Jan 1917 and buried in Cleveland, in the same cemetery as her son.",
+   "notes": "Joseph's mother, named on his Ohio death record (cited by the FamilySearch tree). Born 1842; died 28 Jan 1917 and buried in Cleveland, in the same cemetery as her son. Her grave record gives her Hebrew name as Sarah Riva (שרה ריבא) and places her in Lansing Cemetery, the Jewish cemetery in Slavic Village also known as Fremont or Newburgh.",
    "events": [
     {
      "type": "birth",
@@ -716,7 +716,7 @@
      "type": "burial",
      "year": 1917.074,
      "place": "Cleveland, Ohio, USA",
-     "note": "Died 28 Jan 1917; buried in Cleveland (Find a Grave index)"
+     "note": "Died 28 Jan 1917; buried at Lansing Cemetery (also Fremont or Newburgh), Slavic Village, Cleveland (BillionGraves; Find a Grave index)"
     }
    ],
    "links": [
@@ -724,6 +724,16 @@
      "label": "familysearch.org",
      "url": "https://ancestors.familysearch.org/en/LVGG-X3W/sarah-rebecca-davidson-1842-1917",
      "note": "Probable: a user-built FamilySearch tree; its census, birth, marriage and death sources were not viewed"
+    },
+    {
+     "label": "BillionGraves: Sarah Rebecca שרה ריבא Schock",
+     "url": "https://billiongraves.com/grave/Sarah-Rebecca-%D7%A9%D7%A8%D7%94-%D7%A8%D7%99%D7%91%D7%90-Schock/35316973",
+     "note": "Grave record, 1842 to 28 Jan 1917, Lansing / Freemont / Ansel / Newburg Jewish Cemetery; the headstone photo may name her father"
+    },
+    {
+     "label": "Lansing Cemetery (Access Jewish Cleveland)",
+     "url": "https://accessjewishcleveland.org/?p=1184",
+     "note": "Slavic Village, established 1890, also known as Fremont or Newburgh Cemetery"
     }
    ]
   },
