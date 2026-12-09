@@ -98,6 +98,17 @@ test("DNA: pasted percentages, super-regions dropped, haplogroups", () => {
   assert.equal(d.haplogroups.paternal, "R1b-L21");
 });
 
+test("DNA: 23andMe nested regions are not counted twice", () => {
+  // European covers everything; Nordic contains Swedish; Ashkenazi sits inside European.
+  const seg = [
+    "Ancestry,Copy,Chromosome,Start Point,End Point",
+    "European,1,chr1,0,1000", "European,2,chr1,0,1000",
+    "Ashkenazi Jewish,1,chr1,0,1000", "Ashkenazi Jewish,2,chr1,0,960",
+    "Nordic,2,chr1,960,1000", "Swedish,2,chr1,960,1000",
+  ].join("\n");
+  assert.deepEqual(dna.parse(seg).composition, [{ label: "Ashkenazi Jewish", pct: 98 }, { label: "Swedish", pct: 2 }]);
+});
+
 test("DNA: 23andMe segment CSV becomes percentages", () => {
   const seg = "Ancestry,Copy,Chromosome,Start Point,End Point\nItalian,1,chr1,0,300\nIrish,1,chr1,300,400\nItalian,2,chr2,0,100";
   const d = dna.parse(seg);
