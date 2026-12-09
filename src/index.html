@@ -84,8 +84,8 @@
     <p class="muted">Files are read in this browser and never uploaded. You can import several at once: a family tree plus your DNA results.</p>
     <label class="drop" id="drop" for="file">
       <b>Drop files here</b> or choose them<br>
-      <span class="muted">.ged (GEDCOM), .csv, .json, or a DNA results .csv / .txt</span>
-      <input id="file" type="file" multiple accept=".ged,.gedcom,.csv,.json,.txt,text/plain" hidden>
+      <span class="muted">.ged (GEDCOM), .csv, .json, a DNA results .csv / .txt, or the .zip they came in</span>
+      <input id="file" type="file" multiple accept=".ged,.gedcom,.csv,.json,.txt,.zip,text/plain,application/zip" hidden>
     </label>
     <div class="radio" role="radiogroup" aria-label="How to combine">
       <label><input type="radio" name="mode" value="replace" id="modeReplace" checked> Start a new tree</label>
@@ -94,7 +94,7 @@
     <div class="sources">
       <div><b>Ancestry</b>Trees → your tree → Tree settings → Export tree. You get a .ged file.</div>
       <div><b>AncestryDNA</b>DNA → Ethnicity estimate. Copy the region list and paste it under DNA results below.</div>
-      <div><b>23andMe</b>Ancestry → Ancestry Composition → scroll down → Download raw data (segments .csv), or copy the percentages. Your haplogroups are under Ancestry → Haplogroups.</div>
+      <div><b>23andMe</b>Ancestry → Ancestry Composition → scroll down → Download raw data. Drop the .zip in as it is, or copy the percentages. Your haplogroups are under Ancestry → Haplogroups.</div>
       <div><b>MyHeritage, FamilySearch, Geni, Gramps</b>Each has an Export to GEDCOM option.</div>
       <div><b>A spreadsheet</b>One row per person. <button class="btn ghost" type="button" id="btnTemplate">Copy CSV template</button></div>
     </div>
@@ -151,8 +151,12 @@
 
 <dialog id="dlgShare">
   <form class="dlg" method="dialog">
-    <h2>Share this view</h2>
+    <h2 id="shareTitle">Share this view</h2>
     <p class="muted" id="shareWhat"></p>
+    <div class="share-opts" id="shareOpts" hidden>
+      <label><input type="checkbox" id="shareLiving" checked> Leave out people who may be living <span class="muted" id="shareLivingN"></span></label>
+      <label><input type="checkbox" id="shareDna"> Include DNA results</label>
+    </div>
     <label class="field" for="shareLink">Link
       <input id="shareLink" class="mono" readonly>
     </label>

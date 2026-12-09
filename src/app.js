@@ -2,7 +2,7 @@
  * and the LM.* modules (gazetteer, geocode, gedcom, csv, dna, model). */
 (function () {
   "use strict";
-  const { model, geocode, gedcom, csv, dna } = window.LM;
+  const { model, geocode, gedcom, csv, dna, share } = window.LM;
   const NOW = new Date().getFullYear();
   const STORE_KEY = "lineage-map:v1";
   const $ = (id) => document.getElementById(id);
@@ -606,13 +606,24 @@
   }
 
   // ---------------------------------------------------------------- import
-  function readFile(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(f); }); }
+  function readFile(f, buf) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; if (buf) r.readAsArrayBuffer(f); else r.readAsText(f); }); }
 
-  async function handleFiles(files) {
+  async function handleFiles(picked) {
     let tree = null, dnaHits = 0;
     const notes = [];
+    // A .zip (23andMe's Ancestry Composition download, or a zipped GEDCOM) is opened here, in the browser.
+    const files = [];
+    for (const f of picked) {
+      if (/\.zip$/i.test(f.name)) {
+        try {
+          const inner = await share.unzip(await readFile(f, true));
+          if (!inner.length) notes.push("No tree or DNA files inside " + f.name);
+          files.push(...inner);
+        } catch (e) { notes.push("Couldn't open " + f.name + " (" + e.message + ")"); }
+      } else files.push({ name: f.name, text: await readFile(f) });
+    }
     for (const f of files) {
-      const text = await readFile(f);
+      const text = f.text;
       const name = f.name.toLowerCase();
       try {
         if (name.endsWith(".ged") || name.endsWith(".gedcom") || /^﻿?0\s+HEAD/.test(text)) {
@@ -620,7 +631,8 @@
           tree = tree ? model.merge(model.normalize(tree), model.normalize(t)) : t; notes.push(t.people.length + " people from " + f.name);
         } else if (name.endsWith(".json")) {
           const j = JSON.parse(text);
-          if (j.people) { tree = tree ? model.merge(model.normalize(tree), model.normalize(j)) : j; notes.push(j.people.length + " people from " + f.name); }
+          if (share.is23andMeTree(j)) notes.push(f.name + " is a 23andMe relatives tree: it lists DNA matches but no places or dates, so there is nothing to map. Export a GEDCOM from Ancestry, MyHeritage or FamilySearch instead");
+          else if (j.people) { tree = tree ? model.merge(model.normalize(tree), model.normalize(j)) : j; notes.push(j.people.length + " people from " + f.name); }
           else throw new Error("no people list");
         } else {
           const head = text.split(/\r?\n/, 1)[0].toLowerCase();
@@ -780,8 +792,9 @@
     const saved = loadLocal();
     const opts = PRESETS.map((p) => `<option value="preset:${esc(p.key)}">${esc(p.label)}</option>`);
     if (saved && saved.tree) opts.push(`<option value="saved">${esc(saved.label || "Your saved tree")}</option>`);
+    if (S.key === "shared") opts.push(`<option value="shared">${esc(S.label)} (shared link)</option>`);
     $("dataset").innerHTML = opts.join("");
-    $("dataset").value = S.key === "custom" ? "saved" : "preset:" + S.key;
+    $("dataset").value = S.key === "custom" ? "saved" : S.key === "shared" ? "shared" : "preset:" + S.key;
   }
 
   // ---------------------------------------------------------------- toast
@@ -1016,7 +1029,7 @@
   gDots.on("click", (ev) => { const id = ev.target.getAttribute && ev.target.getAttribute("data-id"); if (id) { ev.stopPropagation(); select(id, false); } });
   svg.on("click", () => { if (S.selected) { S.selected = null; renderDetail(); renderAll(); } });
 
-  $("btnImport").onclick = () => { $(S.key === "custom" ? "modeMerge" : "modeReplace").checked = true; $("dlgImport").showModal(); };
+  $("btnImport").onclick = () => { $(ownTree() ? "modeMerge" : "modeReplace").checked = true; $("dlgImport").showModal(); };
   $("btnAdd").onclick = () => openEdit(null);
   $("btnExport").onclick = openExport;
   $("btnShare").onclick = openShare;
@@ -1028,7 +1041,7 @@
   $("btnNativeShare").onclick = () => {
     navigator.share({ title: "Lineage Map", text: $("shareWhat").textContent, url: $("shareLink").value }).catch(() => {});
   };
-  window.addEventListener("hashchange", () => applyHash(location.hash));
+  window.addEventListener("hashchange", () => { if (share.isShared(location.hash)) openShared(location.hash); else applyHash(location.hash); });
   $("file").addEventListener("change", (e) => { if (e.target.files.length) handleFiles([...e.target.files]); e.target.value = ""; });
   const drop = $("drop");
   for (const ev of ["dragenter", "dragover"]) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); });
@@ -1083,8 +1096,8 @@
   // ---------------------------------------------------------------- share links
   // A view is encoded in the hash as letters, digits and hyphens only (some
   // embedding viewers pass nothing else): in-<preset>-at-<year>[-<person>].
-  // BCE years are written n40000. Imported trees never leave the browser, so
-  // their links carry the year and person but open on the demo family.
+  // BCE years are written n40000. A view of your own tree has no preset;
+  // sharing your whole tree uses the map- links further down.
   const tokenFor = (p) => (/^[A-Za-z0-9-]+$/.test(p.id) ? p.id : "x" + S.tree.people.indexOf(p));
   function personFromToken(tok) {
     if (!tok) return null;
@@ -1098,7 +1111,7 @@
     let h = "at-" + (y < 0 ? "n" + -y : y);
     const p = S.selected && S.byId[S.selected];
     if (p) h += "-" + tokenFor(p);
-    return S.key !== "custom" ? "in-" + S.key + "-" + h : h;
+    return S.key !== "custom" && S.key !== "shared" ? "in-" + S.key + "-" + h : h;
   }
   function parseHash(h) {
     const m = String(h || "").replace(/^#/, "").match(/^(?:in-([A-Za-z0-9]+)-)?at-(n?)(\d{1,7})(?:-([A-Za-z0-9-]+))?$/);
@@ -1125,19 +1138,75 @@
     const base = window.LM_SHARE_BASE || String(location.href).split("#")[0];
     return /^https?:/.test(base) ? base + "#" + hash : "#" + hash;
   }
+  // Your own tree travels inside the link (after the #, which browsers never
+  // send to a server), compressed. People who may be living stay out by default.
+  const ownTree = () => S.key === "custom" || S.key === "shared";
+  function sharePayload() {
+    let t = JSON.parse(JSON.stringify(S.tree));
+    if ($("shareLiving").checked) t = share.without(t, share.livingIds(t, NOW));
+    if (!$("shareDna").checked) t.dna = { composition: [], haplogroups: {} };
+    const sel = S.selected && t.people.some((p) => p.id === S.selected) ? S.selected : null;
+    return { v: 1, label: S.label.replace(/ \(edited\)$/, ""), tree: t, y: Math.floor(S.y + 1e-6), sel };
+  }
+  let shareTok = 0;
+  async function fillOwnShare() {
+    const tok = ++shareTok;
+    const living = share.livingIds(S.tree, NOW).size;
+    $("shareLivingN").textContent = living ? "(" + living + " of " + S.tree.people.length + ")" : "(none found)";
+    const hasDna = !!(S.tree.dna && (S.tree.dna.composition.length || S.tree.dna.haplogroups.maternal || S.tree.dna.haplogroups.paternal));
+    $("shareDna").disabled = !hasDna;
+    if (!hasDna) $("shareDna").checked = false;
+    const pl = sharePayload();
+    $("shareLink").value = "Making the link…";
+    let url;
+    try { url = shareUrl(await share.encode(pl)); } catch (e) { if (tok === shareTok) { $("shareLink").value = ""; $("shareNote").textContent = "Couldn't make a link here: " + e.message + ". Use Export and send the file."; } return; }
+    if (tok !== shareTok) return;
+    const n = pl.tree.people.length;
+    const kb = Math.ceil(url.length / 1024);
+    $("shareWhat").textContent = `Opens your map, ${n} ${n === 1 ? "person" : "people"}, at ${fmtYear(pl.y)}${pl.sel ? " with " + S.byId[pl.sel].name + " selected" : ""}.`;
+    $("shareNote").textContent = (!n ? "Nobody is left to share: every person may be living. Untick the first box only if they have all agreed. " :
+      "The whole map is inside the link, so nothing is uploaded and there is nothing to take down: anyone who has the link can open it, and can pass it on. Notes and links go with it, so check they don't name living people. ") +
+      (kb > 60 ? `The link is long (${kb} KB). Email copes; chat apps and texts may cut it, so send the Export file for a tree this size.` : `The link is ${kb} KB.`) +
+      (/^https?:/.test(url) ? "" : " Open this map from a web address to get a link that works elsewhere.");
+    $("shareLink").value = url;
+    $("btnNativeShare").hidden = !(navigator.share && /^https?:/.test(url));
+  }
   function openShare() {
+    const own = ownTree();
+    $("shareOpts").hidden = !own;
+    $("shareTitle").textContent = own ? "Share your map" : "Share this view";
+    if (own) {
+      $("shareLink").value = "";
+      $("dlgShare").showModal();
+      fillOwnShare().then(() => { if ($("dlgShare").open) $("shareLink").select(); });
+      return;
+    }
     const hash = viewHash();
     try { history.replaceState(null, "", "#" + hash); } catch (e) { try { location.hash = hash; } catch (e2) { /* viewer refuses */ } }
     const url = shareUrl(hash);
     const p = S.selected && S.byId[S.selected];
-    $("shareWhat").textContent = `Opens at ${fmtYear(Math.floor(S.y + 1e-6))}${p ? " with " + p.name + " selected" : ""}${S.key !== "custom" ? ", in " + S.label : ""}.`;
-    $("shareNote").textContent = S.key === "custom"
-      ? "Your own tree stays in this browser and is never uploaded, so this link opens on the demo family at the same year. To share your family, use Export and send the file."
-      : /^https?:/.test(url) ? "Anyone with the link sees the same view." : "Copy the page's address after the # changes, or open this map from a web address to get a full link.";
+    $("shareWhat").textContent = `Opens at ${fmtYear(Math.floor(S.y + 1e-6))}${p ? " with " + p.name + " selected" : ""}, in ${S.label}.`;
+    $("shareNote").textContent = /^https?:/.test(url) ? "Anyone with the link sees the same view." : "Copy the page's address after the # changes, or open this map from a web address to get a full link.";
     $("shareLink").value = url;
     $("btnNativeShare").hidden = !(navigator.share && /^https?:/.test(url));
     $("dlgShare").showModal();
     $("shareLink").select();
+  }
+  $("shareLiving").onchange = fillOwnShare;
+  $("shareDna").onchange = fillOwnShare;
+
+  /** Open a map someone shared. It is shown, not saved, until the viewer edits or exports it. */
+  async function openShared(hash) {
+    let pl;
+    try { pl = await share.decode(hash); } catch (e) { toast("This shared map couldn't be opened: " + e.message + "."); return false; }
+    if (!pl || !pl.tree || !Array.isArray(pl.tree.people)) { toast("This shared map couldn't be opened."); return false; }
+    endStory(); play(false);
+    loadTree(pl.tree, String(pl.label || (pl.tree.meta && pl.tree.meta.title) || "Shared map").slice(0, 120), "shared");
+    S.selected = pl.sel && S.byId[pl.sel] ? pl.sel : null;
+    if (typeof pl.y === "number") setYear(pl.y + 0.5);
+    renderDetail(); renderAll();
+    toast("A shared map, opened in this browser only. Export keeps a copy; your own saved tree is untouched.");
+    return true;
   }
 
   // ---------------------------------------------------------------- boot
@@ -1145,7 +1214,8 @@
   try { if (matchMedia("(max-width: 860px)").matches) $("legend").open = false; } catch (e) { /* old browsers */ }
   layout();
   const saved = loadLocal();
-  const shared = parseHash(location.hash);
+  const sharedMap = share.isShared(location.hash);
+  const shared = sharedMap ? null : parseHash(location.hash);
   // A shared link to a preset opens that preset, even if this browser has its own tree saved.
   const sharedPreset = shared && shared.preset && PRESETS.find((x) => x.key === shared.preset);
   if (sharedPreset) loadTree(JSON.parse(JSON.stringify(sharedPreset.data)), sharedPreset.label, sharedPreset.key);
@@ -1154,6 +1224,7 @@
   else loadTree({ meta: { title: "New tree" }, people: [] }, "New tree", "custom");
 
   if (shared) applyHash(location.hash);
+  if (sharedMap) openShared(location.hash);
 
   window.LineageMap = { state: S, setYear, loadTree, step, startStory, endStory, story: ST, viewHash, applyHash };
 })();

@@ -201,3 +201,67 @@ test("World events link to relatives who were nearby and alive", () => {
   const custom = model.normalize({ people: [], worldEvents: [{ id: "x", year: 1900, title: "Local flood", text: "A flood.", lat: 1, lon: 1 }] });
   assert.ok(model.worldEvents(custom, 1800, 2000).some((e) => e.id === "x"));
 });
+
+const share = require("../src/lib/share.js");
+const zlib = require("node:zlib");
+
+test("Share: a map survives the round trip through a link, in the hash alphabet", async () => {
+  const t = model.normalize(JSON.parse(JSON.stringify(demo)));
+  const payload = { v: 1, label: "Demo – ünïcode", tree: t, y: 1910, sel: t.people[0].id };
+  const h = await share.encode(payload);
+  assert.match(h, /^map-z[A-Za-z0-9-]+$/);
+  assert.ok(share.isShared("#" + h));
+  assert.deepEqual(await share.decode("#" + h), JSON.parse(JSON.stringify(payload)));
+  await assert.rejects(share.decode(h.slice(0, -3) + "_!"), /changed or cut short/);
+});
+
+test("Share: people who may be living are left out, with links to them", () => {
+  const tree = { meta: { homePersonId: "kid" }, people: [
+    { id: "old", parents: [], events: [{ type: "birth", year: 1880 }] },
+    { id: "dead", parents: ["old"], events: [{ type: "birth", year: 1950 }, { type: "death", year: 2001 }] },
+    { id: "kid", parents: ["dead"], events: [{ type: "birth", year: 1985 }] },
+    { id: "nodates", parents: [], events: [] },
+    { id: "flagged", parents: [], living: true, events: [{ type: "birth", year: 1900 }] },
+  ] };
+  const ids = share.livingIds(tree, 2026);
+  assert.deepEqual([...ids].sort(), ["flagged", "kid", "nodates"]);
+  const out = share.without(tree, ids);
+  assert.deepEqual(out.people.map((p) => p.id), ["old", "dead"]);
+  assert.equal(out.meta.homePersonId, undefined);
+  assert.equal(tree.people.length, 5, "the original is not changed");
+});
+
+test("Share: text files are read out of a zip, deflated or stored", async () => {
+  const entries = [["data/a.csv", "Ashkenazi Jewish,98%", 8], ["b.txt", "plain", 0], ["pic.png", "x", 0]];
+  const locals = [], centrals = [];
+  let off = 0;
+  for (const [name, text, method] of entries) {
+    const raw = Buffer.from(text), body = method ? zlib.deflateRawSync(raw) : raw, nm = Buffer.from(name);
+    const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(method, 8); lh.writeUInt32LE(body.length, 18); lh.writeUInt32LE(raw.length, 22); lh.writeUInt16LE(nm.length, 26);
+    const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(method, 10); ch.writeUInt32LE(body.length, 20); ch.writeUInt32LE(raw.length, 24); ch.writeUInt16LE(nm.length, 28); ch.writeUInt32LE(off, 42);
+    locals.push(lh, nm, body); centrals.push(ch, nm); off += 30 + nm.length + body.length;
+  }
+  const cd = Buffer.concat(centrals), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(entries.length, 8); end.writeUInt16LE(entries.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(off, 16);
+  const zip = Buffer.concat([...locals, cd, end]);
+  assert.deepEqual(await share.unzip(zip), [{ name: "a.csv", text: "Ashkenazi Jewish,98%" }, { name: "b.txt", text: "plain" }]);
+  await assert.rejects(share.unzip(Buffer.from("not a zip")), /not a zip/);
+});
+
+test("Share: a 23andMe relatives tree is recognised", () => {
+  assert.ok(share.is23andMeTree({ trees: [{ nodes: [{ id: "1", relationship_id: "self", parent_ids: [] }] }] }));
+  assert.ok(!share.is23andMeTree({ people: [] }));
+});
+
+test("GEDCOM: an Ancestry-style export maps places and parents", () => {
+  const ged = ["0 HEAD", "1 SOUR Ancestry.com Family Trees", "1 GEDC", "2 VERS 5.5.1", "1 CHAR UTF-8",
+    "0 @I1@ INDI", "1 NAME Anna /Example/", "1 SEX F", "1 BIRT", "2 DATE 12 Mar 1890", "2 PLAC Palermo, Sicilia, Italy", "1 RESI", "2 DATE 1920", "2 PLAC Brooklyn, Kings, New York, USA", "1 DEAT", "2 DATE abt 1960", "2 PLAC Queens, New York, USA", "1 FAMC @F1@",
+    "0 @I2@ INDI", "1 NAME Paolo /Example/", "1 SEX M", "1 BIRT", "2 DATE 1860", "2 PLAC Palermo, Sicilia, Italy", "1 FAMS @F1@",
+    "0 @F1@ FAM", "1 HUSB @I2@", "1 CHIL @I1@", "0 TRLR"].join("\n");
+  const t = model.normalize(gedcom.parse(ged));
+  model.geocodeTree(t);
+  const anna = t.people.find((p) => p.name.startsWith("Anna"));
+  assert.equal(anna.parents.length, 1);
+  assert.equal(Math.floor(model.birthYear(anna)), 1890);
+  assert.ok(anna.events.filter((e) => e.lat != null).length >= 2, "birth and residence are placed");
+});
