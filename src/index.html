@@ -7,6 +7,7 @@
 /*@CSS@*/
 </style>
 
+<div class="app">
 <header class="bar">
   <div class="brand">
     <h1>Lineage Map</h1>
@@ -77,6 +78,29 @@
     </select>
   </footer>
 </main>
+</div>
+
+<section class="fam" id="fam" aria-labelledby="famTitle">
+  <div class="fam-head">
+    <h2 id="famTitle">Family tree <small id="famCount"></small></h2>
+    <p class="muted fam-hint">Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Pick someone to light up their ancestors and descendants; arrow keys walk the tree.</p>
+    <div class="fam-ctl">
+      <button class="btn" id="famIn" type="button" aria-label="Zoom the family tree in">+</button>
+      <button class="btn" id="famOut" type="button" aria-label="Zoom the family tree out">−</button>
+      <button class="btn" id="famFit" type="button">Fit</button>
+      <button class="btn" id="famFind" type="button" hidden>Find selected</button>
+    </div>
+  </div>
+  <div class="fam-wrap">
+    <svg id="ftree" role="group" aria-label="Family tree: parents above, children below"></svg>
+    <p class="fam-empty muted" id="famEmpty" hidden>No people yet. Import a family tree to see it here.</p>
+    <div class="fam-key" aria-hidden="true">
+      <span><i class="k-direct"></i>Direct line</span><span><i class="k-kin"></i>Relatives</span>
+      <span><i class="k-alive"></i>Alive in <b id="famYear"></b></span><span><i class="k-unborn"></i>Not born yet</span>
+    </div>
+    <div class="fam-card" id="famCard" hidden></div>
+  </div>
+</section>
 
 <dialog id="dlgImport">
   <form class="dlg" method="dialog" id="formImport">

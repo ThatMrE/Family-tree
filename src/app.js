@@ -3,6 +3,7 @@
 (function () {
   "use strict";
   const { model, geocode, gedcom, csv, dna, share } = window.LM;
+  const LM = window.LM;
   const NOW = new Date().getFullYear();
   const STORE_KEY = "lineage-map:v1";
   const $ = (id) => document.getElementById(id);
@@ -133,6 +134,7 @@
     S.routeCount = 0;
     recompute();
     buildList();
+    famBuild();
     layout();
     fitTo(allPoints(), false);
     setT(1);
@@ -161,6 +163,7 @@
     S.unresolved = model.geocodeTree(S.tree);
     recompute();
     buildList();
+    famBuild();
     renderAll();
     renderNotice();
     syncDataset();
@@ -195,7 +198,7 @@
   }
   function setYear(y) { setT(S.scale.toT(y)); }
 
-  function renderAll() { renderCaption(); renderMap(); renderListState(); }
+  function renderAll() { renderCaption(); renderMap(); renderListState(); famState(); }
 
   function interp(a, b, p) { return d3.geoInterpolate([a.lon, a.lat], [b.lon, b.lat])(p); }
   const arcCache = new Map(), mergeCache = new Map();
@@ -1208,6 +1211,191 @@
     toast("A shared map, opened in this browser only. Export keeps a copy; your own saved tree is untouched.");
     return true;
   }
+
+  // ---------------------------------------------------------------- family tree (under the map)
+  // Everyone in rows by generation, parents above children. It follows the
+  // map: the timeline year marks who is alive, and picking someone here or
+  // there selects them in both and lights up their ancestors and descendants.
+  const NW = 152, NH = 44, UNIT = NW + 14, ROWH = 104;
+  const famSvg = d3.select("#ftree");
+  const famRoot = famSvg.append("g");
+  const famLinks = famRoot.append("g"), famNodes = famRoot.append("g");
+  const FAM = { lay: null, pos: new Map(), sig: "", fromTree: false, focus: null, nodeSel: null, linkSel: null };
+  const famZoom = d3.zoom().scaleExtent([0.04, 2.2])
+    // Wheel zooms only with Ctrl or ⌘, so the page still scrolls past the tree;
+    // one finger scrolls the page on a phone, two move and pinch the tree.
+    .filter((ev) => (ev.type === "wheel" ? ev.ctrlKey || ev.metaKey : ev.type.startsWith("touch") ? ev.touches.length > 1 : !ev.button))
+    .on("zoom", (ev) => famRoot.attr("transform", ev.transform));
+  famSvg.call(famZoom).on("dblclick.zoom", null);
+  const famBox = () => { const r = $("ftree").getBoundingClientRect(); return { w: Math.max(200, r.width), h: Math.max(200, r.height) }; };
+  const famMove = (tr, animate) => (animate && !reduceMotion ? famSvg.transition().duration(550) : famSvg).call(famZoom.transform, tr);
+
+  function famBuild() {
+    const people = S.tree.people;
+    FAM.lay = LM.pedigree.layout(S.tree);
+    FAM.pos = new Map(FAM.lay.nodes.map((n) => [n.id, { x: n.x * UNIT, y: n.row * ROWH, row: n.row }]));
+    // Rows for arrow-key walking, left to right.
+    FAM.rows = Array.from({ length: FAM.lay.rows }, () => []);
+    for (const n of [...FAM.lay.nodes].sort((a, b) => a.x - b.x)) FAM.rows[n.row].push(n.id);
+    $("famCount").textContent = people.length ? `${people.length} people · ${FAM.lay.rows} generation${FAM.lay.rows === 1 ? "" : "s"}` : "";
+    $("famEmpty").hidden = people.length > 0;
+    const elbow = (l) => {
+      const a = FAM.pos.get(l.parent), b = FAM.pos.get(l.child);
+      const x1 = a.x + NW / 2, y1 = a.y + NH, x2 = b.x + NW / 2, y2 = b.y, my = y2 - (ROWH - NH) / 2;
+      return `M${x1},${y1}V${my}H${x2}V${y2}`;
+    };
+    FAM.linkSel = famLinks.selectAll("path").data(FAM.lay.links, (l) => l.parent + ">" + l.child)
+      .join("path").attr("class", "fl").attr("d", elbow);
+    const fit = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+    FAM.nodeSel = famNodes.selectAll("g.fn").data(people, (p) => p.id).join((en) => {
+      const g = en.append("g").attr("class", "fn").attr("role", "button");
+      g.append("rect").attr("class", "box").attr("width", NW).attr("height", NH).attr("rx", 8);
+      g.append("rect").attr("class", "stripe").attr("width", 4).attr("height", NH - 12).attr("x", 6).attr("y", 6).attr("rx", 2);
+      g.append("text").attr("class", "nm").attr("x", 16).attr("y", 19);
+      g.append("text").attr("class", "yr").attr("x", 16).attr("y", 34);
+      g.append("title");
+      return g;
+    })
+      .attr("data-id", (p) => p.id)
+      .attr("transform", (p) => { const q = FAM.pos.get(p.id); return `translate(${q.x},${q.y})`; })
+      .attr("aria-label", (p) => p.name + ", " + lifespan(p))
+      .attr("tabindex", -1)
+      .call((g) => g.select(".nm").text((p) => fit(p.name, 21)))
+      .call((g) => g.select(".yr").text((p) => lifespan(p)))
+      .call((g) => g.select("title").text((p) => p.name + " (" + lifespan(p) + ")"));
+    FAM.sig = "";
+    FAM.focus = null;
+    for (const el of FAM.nodeSel.nodes()) el._st = undefined;
+    famState();
+    famHome(false);
+  }
+
+  /** Classes that follow the timeline, the filter and the selection. */
+  function famState() {
+    if (!FAM.nodeSel) return;
+    const y = Math.floor(S.y + 1e-6);
+    const sel = S.selected && FAM.pos.has(S.selected) ? S.selected : null;
+    const sig = y + "|" + sel + "|" + S.filter + "|" + S.tree.people.length;
+    if (sig === FAM.sig) return;
+    const [, prevSel, prevFilter, prevN] = FAM.sig.split("|");
+    const yearOnly = FAM.sig && prevSel === String(sel) && prevFilter === S.filter && prevN === String(S.tree.people.length);
+    FAM.sig = sig;
+    $("famYear").textContent = fmtYear(y, true);
+    // While the timeline plays only the year moves: touch just the people whose state changed.
+    for (const el of FAM.nodeSel.nodes()) {
+      const { b, d } = S.life.get(el.dataset.id) || {};
+      // No death on record and born over a century before: not alive, just undated.
+      const st = b == null ? "" : y < Math.floor(b) ? "u" : (d != null ? y <= d : y - b < share.LIVING_YEARS) ? "a" : "";
+      if (el._st === st) continue;
+      el._st = st;
+      el.classList.toggle("alive", st === "a");
+      el.classList.toggle("unborn", st === "u");
+    }
+    if (yearOnly) return;
+    const hot = sel ? LM.pedigree.lineage(FAM.lay, sel) : null;
+    FAM.nodeSel
+      .classed("direct", (p) => isDirect(p.id))
+      .classed("off", (p) => S.filter === "direct" && !isDirect(p.id))
+      .classed("sel", (p) => p.id === sel)
+      .classed("dim", (p) => !!hot && !hot.has(p.id))
+      .attr("aria-pressed", (p) => (p.id === sel ? "true" : "false"));
+    FAM.linkSel.classed("hot", (l) => !!hot && hot.has(l.parent) && hot.has(l.child)).classed("dim", (l) => !!hot && !(hot.has(l.parent) && hot.has(l.child)));
+    $("famFind").hidden = !sel;
+    famCard(sel);
+    if (sel) famSetFocus(sel, false);
+    // Picked on the map or in the list: bring them into view here too.
+    if (sel && sel !== prevSel && !FAM.fromTree) famCenter(sel, true, true);
+    FAM.fromTree = false;
+  }
+
+  function famCard(id) {
+    const el = $("famCard");
+    const p = id && S.byId[id];
+    if (!p) { el.hidden = true; return; }
+    const ps = FAM.lay.parents.get(id) || [], ks = FAM.lay.children.get(id) || [];
+    const names = (xs) => xs.map((x) => esc(S.byId[x].name)).join(", ");
+    const g = S.line.get(id);
+    el.innerHTML = `<h3>${esc(p.name)}</h3><p>${esc(lifespan(p))}${g != null ? " · " + esc(model.generationLabel(g)) : ""}</p><p>${esc(placeLine(p))}</p>` +
+      (ps.length ? `<p class="rel">Parents: ${names(ps)}</p>` : "") + (ks.length ? `<p class="rel">Children: ${names(ks.slice(0, 8))}${ks.length > 8 ? " and " + (ks.length - 8) + " more" : ""}</p>` : "") +
+      `<div class="acts"><button class="btn primary" type="button" data-act="map">Show on the map ↑</button><button class="btn ghost" type="button" data-act="clear">Close</button></div>`;
+    el.hidden = false;
+  }
+
+  function famCenter(id, animate, keepScale) {
+    const q = FAM.pos.get(id);
+    if (!q) return;
+    const { w, h } = famBox();
+    const k = keepScale ? Math.max(0.55, d3.zoomTransform($("ftree")).k) : 0.9;
+    famMove(d3.zoomIdentity.translate(w / 2 - k * (q.x + NW / 2), h / 2 - k * (q.y + NH / 2)).scale(k), animate);
+  }
+  function famFit(animate) {
+    const { w, h } = famBox();
+    const tw = Math.max(NW, FAM.lay.width * UNIT), th = Math.max(NH, (FAM.lay.rows - 1) * ROWH + NH);
+    const k = Math.min(1.1, 0.92 * Math.min(w / tw, h / th));
+    famMove(d3.zoomIdentity.translate((w - k * tw) / 2, (h - k * th) / 2).scale(k), animate);
+  }
+  // A small tree fits; a big one opens on the home person (or the newest of the direct line), readable.
+  function famHome(animate) {
+    if (!FAM.lay || !FAM.lay.nodes.length) return;
+    const { w, h } = famBox();
+    const fitK = 0.92 * Math.min(w / (FAM.lay.width * UNIT), h / (FAM.lay.rows * ROWH));
+    if (fitK >= 0.38) return famFit(animate);
+    const home = S.tree.meta && FAM.pos.has(S.tree.meta.homePersonId) ? S.tree.meta.homePersonId
+      : [...S.line.entries()].sort((a, b) => a[1] - b[1]).map((e) => e[0]).find((x) => FAM.pos.has(x)) || FAM.lay.nodes[0].id;
+    famCenter(home, animate, false);
+  }
+
+  function famSetFocus(id, move) {
+    if (FAM.focus === id && !move) return;
+    if (FAM.focus) famNodes.select(`g.fn[data-id="${CSS.escape(FAM.focus)}"]`).attr("tabindex", -1);
+    FAM.focus = id;
+    const el = famNodes.select(`g.fn[data-id="${CSS.escape(id)}"]`).attr("tabindex", 0).node();
+    if (move && el) { el.focus({ preventScroll: true }); famCenter(id, true, true); }
+  }
+  function famPick(id) {
+    endStory(); play(false);
+    FAM.fromTree = true;
+    select(id, true);
+    const p = S.byId[id];
+    const pts = p ? p.events.filter((e) => e.lat != null) : [];
+    if (pts.length) fitTo(pts, true);
+  }
+
+  famNodes.on("click", (ev) => { const g = ev.target.closest("g.fn"); if (g) { ev.stopPropagation(); famPick(g.dataset.id); } });
+  famSvg.on("click", (ev) => { if (!ev.target.closest("g.fn") && S.selected) { S.selected = null; renderDetail(); renderAll(); } });
+  famNodes.on("keydown", (ev) => {
+    const g = ev.target.closest("g.fn");
+    if (!g) return;
+    const id = g.dataset.id;
+    const q = FAM.pos.get(id);
+    const row = FAM.rows[q.row], i = row.indexOf(id);
+    const near = (ids) => ids.slice().sort((a, b) => Math.abs(FAM.pos.get(a).x - q.x) - Math.abs(FAM.pos.get(b).x - q.x))[0];
+    let to = null;
+    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); famPick(id); return; }
+    if (ev.key === "ArrowLeft") to = row[i - 1];
+    else if (ev.key === "ArrowRight") to = row[i + 1];
+    else if (ev.key === "ArrowUp") to = near(FAM.lay.parents.get(id)) || (FAM.rows[q.row - 1] && near(FAM.rows[q.row - 1]));
+    else if (ev.key === "ArrowDown") to = near(FAM.lay.children.get(id)) || (FAM.rows[q.row + 1] && near(FAM.rows[q.row + 1]));
+    else return;
+    ev.preventDefault();
+    if (to) famSetFocus(to, true);
+  });
+  // Tabbing into the tree lands on the selected person, or the first one shown.
+  $("ftree").addEventListener("focusin", (ev) => { if (ev.target === $("ftree") && FAM.lay && FAM.lay.nodes.length) famSetFocus(FAM.focus || S.selected || FAM.lay.nodes[0].id, true); });
+  $("ftree").setAttribute("tabindex", "0");
+  $("famIn").onclick = () => famSvg.transition().duration(reduceMotion ? 0 : 250).call(famZoom.scaleBy, 1.4);
+  $("famOut").onclick = () => famSvg.transition().duration(reduceMotion ? 0 : 250).call(famZoom.scaleBy, 1 / 1.4);
+  $("famFit").onclick = () => famFit(true);
+  $("famFind").onclick = () => { if (S.selected) famCenter(S.selected, true, false); };
+  $("famCard").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button[data-act]");
+    if (!b) return;
+    if (b.dataset.act === "clear") { S.selected = null; renderDetail(); renderAll(); return; }
+    const top = document.querySelector(".mapwrap").getBoundingClientRect().top;
+    window.scrollTo({ top: Math.max(0, window.scrollY + top - 8), behavior: reduceMotion ? "auto" : "smooth" });
+  });
+  let famRT = 0;
+  window.addEventListener("resize", () => { clearTimeout(famRT); famRT = setTimeout(() => { if (FAM.lay) famHome(false); }, 200); });
 
   // ---------------------------------------------------------------- boot
   // On phones the legend starts folded so it doesn't cover the map.

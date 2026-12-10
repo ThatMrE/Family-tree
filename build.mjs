@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
-const LIB_ORDER = ["gazetteer", "geocode", "gedcom", "csv", "dna", "history", "model", "share"];
+const LIB_ORDER = ["gazetteer", "geocode", "gedcom", "csv", "dna", "history", "model", "share", "pedigree"];
 const libs = LIB_ORDER.map((n) => read(`./src/lib/${n}.js`)).join("\n");
 const css = read("./src/styles.css");
 const world = read("./vendor/countries-110m.json");
@@ -27,7 +27,7 @@ function page({ presets, inlineLibs, standalone }) {
     .replace("<!--@APP@-->", () => `<script>${safe(libs)}</script>\n<script>${safe(read("./src/app.js"))}</script>`);
   if (standalone) {
     html = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n` +
-      html.replace("<header", "</head>\n<body>\n<header") + "\n</body>\n</html>\n";
+      html.replace('<div class="app">', '</head>\n<body>\n<div class="app">') + "\n</body>\n</html>\n";
   }
   return html;
 }
@@ -54,7 +54,7 @@ if (siteIdx > 0) {
     .replace("</style>", `
 /* elliotroth.com edition: sans-serif only, no italics */
 :root { --f-display: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
-.brand h1, .panel-head h2, .detail h4, .story h3, .dlg h2 { font-weight: 700; letter-spacing: -0.01em; }
+.brand h1, .panel-head h2, .detail h4, .story h3, .dlg h2, .fam-head h2 { font-weight: 700; letter-spacing: -0.01em; }
 .caption .year { font-weight: 700; letter-spacing: -0.03em; }
 .lbl.deep { font-style: normal; }
 a.btn { text-decoration: none; }

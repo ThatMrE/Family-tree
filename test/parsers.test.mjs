@@ -265,3 +265,45 @@ test("GEDCOM: an Ancestry-style export maps places and parents", () => {
   assert.equal(Math.floor(model.birthYear(anna)), 1890);
   assert.ok(anna.events.filter((e) => e.lat != null).length >= 2, "birth and residence are placed");
 });
+
+const pedigree = require("../src/lib/pedigree.js");
+
+test("Family tree: parents sit above children, couples side by side, nobody overlaps", () => {
+  for (const t of [model.normalize(JSON.parse(JSON.stringify(demo))), model.normalize(require("../data/woodbine-family.json"))]) {
+    const L = pedigree.layout(t);
+    const n = new Map(L.nodes.map((x) => [x.id, x]));
+    assert.equal(L.nodes.length, t.people.length);
+    for (const l of L.links) assert.ok(n.get(l.parent).row < n.get(l.child).row, l.parent + " above " + l.child);
+    for (const p of t.people) {
+      const ps = p.parents.filter((x) => n.has(x));
+      if (ps.length === 2) {
+        assert.equal(n.get(ps[0]).row, n.get(ps[1]).row, "co-parents share a row");
+        assert.ok(Math.abs(n.get(ps[0]).x - n.get(ps[1]).x) <= 1.01, "co-parents stand together");
+      }
+    }
+    const rows = {};
+    for (const x of L.nodes) (rows[x.row] = rows[x.row] || []).push(x.x);
+    for (const xs of Object.values(rows)) { xs.sort((a, b) => a - b); for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= 0.999, "no overlap"); }
+  }
+});
+
+test("Family tree: a spouse whose family is recorded less deeply still shares their partner's row", () => {
+  const t = { people: [
+    { id: "gg", parents: [], events: [] }, { id: "g", parents: ["gg"], events: [] }, { id: "dad", parents: ["g"], events: [] },
+    { id: "mgp", parents: [], events: [] }, { id: "mum", parents: ["mgp"], events: [] },
+    { id: "kid", parents: ["dad", "mum"], events: [] }, { id: "half", parents: ["mum"], events: [] },
+    { id: "loner", parents: [], events: [{ type: "birth", year: 1900 }] },
+  ] };
+  const L = pedigree.layout(t);
+  const row = Object.fromEntries(L.nodes.map((x) => [x.id, x.row]));
+  assert.equal(row.mum, row.dad);
+  assert.equal(row.half, row.kid);
+  assert.equal(row.mgp, row.mum - 1);
+  assert.deepEqual([...pedigree.lineage(L, "mum")].sort(), ["half", "kid", "mgp", "mum"]);
+  assert.deepEqual(pedigree.layout({ people: [] }).nodes, []);
+});
+
+test("Family tree: loops in bad data don't hang the layout", () => {
+  const L = pedigree.layout({ people: [{ id: "a", parents: ["b"], events: [] }, { id: "b", parents: ["a"], events: [] }, { id: "c", parents: ["c", "zz"], events: [] }] });
+  assert.equal(L.nodes.length, 3);
+});
